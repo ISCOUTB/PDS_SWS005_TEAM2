@@ -85,13 +85,29 @@ comparo estos números con los del código refactorizado.
 
 ## 6. Capturas de pantalla
 
-<!-- TODO: pegar capturas de Postman del estado original:
-     1. POST /auth devolviendo abcd12345 y luego GET /products con ese token dando 401 (bug 1)
-     2. POST /products sin token creando el producto igual (bug 2)
-     3. DELETE /favorites dando 500 (bug 3)
-     4. POST /categories duplicada devolviendo 201 (bug 5)
-     5. POST /categories/1 dando 500 (bug 7)
-     6. GET /products/1?category=women devolviendo una lista (bug 8) -->
+### Antes (código original, rama `main`)
+
+Las tomé con Postman corriendo el código original. Están en `capturas/antes/`.
+
+![POST /auth con credenciales correctas responde 200 y entrega el token abcd12345](capturas/antes/01-login.png)
+
+![Bug 1: ese mismo token, usado en GET /products, responde 401](capturas/antes/02-products-token-login.png)
+
+![Bug 2: POST /products sin header Authorization crea el producto igual (201)](capturas/antes/03-crear-producto-sin-token.png)
+
+![Bug 3: DELETE /favorites revienta con 500](capturas/antes/04-borrar-favorito.png)
+
+![Bug 5: crear la categoria "men" que ya existe responde 201 en vez de rechazarla](capturas/antes/05-categoria-duplicada.png)
+
+![Bug 7: POST a /categories/1 revienta con 500](capturas/antes/06-post-categoria-id.png)
+
+![Bug 8: GET /products/1?category=women devuelve la lista de women e ignora el id 1](capturas/antes/07-filtro-vs-id.png)
+
+### Después (refactorizado)
+
+<!-- TODO: capturas de los mismos 7 flujos pero en la rama refactor,
+     guardadas en capturas/despues/ (login funciona, 401 en POST sin token,
+     200 en favorites, 400 en duplicada, 405 en categories/1 y el producto 1). -->
 
 ## 7. Supuestos y decisiones (se van llenando)
 
