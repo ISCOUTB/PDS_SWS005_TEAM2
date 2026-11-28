@@ -43,9 +43,9 @@ def test_crear_producto_con_token_y_datos_validos(client, auth_headers):
     assert resp.get_json()['product']['name'] == 'Camisa nueva'
 
 
-@pytest.mark.xfail(reason='bug 2: POST /products es el unico metodo que no valida el token',
-                   strict=True)
 def test_bug2_crear_producto_sin_token_deberia_dar_401(client):
+    """Arreglado: ahora todos los recursos heredan de AuthenticatedResource,
+    que aplica @require_auth a todos los metodos, incluido el POST."""
     resp = client.post('/products', json={'name': 'x', 'category': 'men', 'price': 5})
     assert resp.status_code == 401
 

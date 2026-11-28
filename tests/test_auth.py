@@ -1,12 +1,9 @@
 """
-Tests de caracterizacion de /auth.
+Tests de /auth.
 
-Cada test documenta como funciona el endpoint HOY (nov 2026, antes del
-refactor). Los bugs conocidos estan marcados con xfail y numerados para
-que coincidan con el inventario del REFLECTION.md.
+Los tests de los bugs que ya estan arreglados (1 y 9) quedan como guardias
+para que no se vuelvan a romper.
 """
-
-import pytest
 
 from tests.conftest import USERNAME, PASSWORD, login
 
@@ -31,9 +28,9 @@ def test_bug1_el_token_del_login_deberia_servir_para_los_endpoints(client):
     assert resp.status_code == 200
 
 
-@pytest.mark.xfail(reason='bug 9: POST /auth sin body devuelve 415 en HTML de Flask, '
-                          'deberia ser un 400 en JSON', strict=True)
 def test_bug9_login_sin_body_deberia_dar_400_en_json(client):
+    """Arreglado: ahora se valida que lleguen username y password antes de
+    tocar request.json, y responde 400 en JSON en vez del 415 en HTML."""
     resp = client.post('/auth')
     assert resp.status_code == 400
     assert resp.is_json

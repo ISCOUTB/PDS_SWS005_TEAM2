@@ -1,33 +1,22 @@
 from dataclasses import asdict
 
 from flask import request
-from flask_restful import Resource, reqparse
+from flask_restful import reqparse
 
-from config import AUTH_TOKEN
+from authentication import AuthenticatedResource
 from factory import EntityFactory
 from repositories.products import ProductRepository
 from utils.json_store import JsonStore
 
 
-def is_valid_token(token):
-    return token == AUTH_TOKEN
-
-
-class ProductsResource(Resource):
+class ProductsResource(AuthenticatedResource):
     def __init__(self):
         # el JsonStore es singleton, no importa que se pida en cada request
         self.products_repo = ProductRepository(JsonStore())
         self.factory = EntityFactory()
 
     def get(self, product_id=None):
-        token = request.headers.get('Authorization')
         category_filter = request.args.get('category')
-
-        if not token:
-            return {'message': 'Unauthorized acces token not found'}, 401
-
-        if not is_valid_token(token):
-            return {'message': 'Unauthorized invalid token'}, 401
 
         if category_filter:
             return self.products_repo.get_by_category(category_filter)
@@ -41,7 +30,6 @@ class ProductsResource(Resource):
         return self.products_repo.get_all()
 
     def post(self):
-        token = request.headers.get('Authorization')
         parser = reqparse.RequestParser()
         parser.add_argument('name', type=str, required=True, help='Name of the product')
         parser.add_argument('category', type=str, required=True, help='Category of the product')

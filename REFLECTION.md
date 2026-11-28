@@ -26,14 +26,14 @@ caracterización que documentan el comportamiento actual: **15 tests pasan y
 | # | Bug | Dónde | Qué pasa |
 |---|-----|-------|----------|
 | ~~1~~ | El login devuelve un token que no sirve | `endpoints/auth.py:10` | `/auth` entregaba `abcd12345` pero `is_valid_token` validaba `abcd1234` → todo daba 401. **Arreglado:** ambos usan la misma constante `config.AUTH_TOKEN` |
-| 2 | `POST /products` no pide token | `endpoints/products.py:42` | Es el único método que no valida auth, cualquiera puede crear productos |
+| ~~2~~ | `POST /products` no pide token | `endpoints/products.py:42` | Era el único método sin validar auth. **Arreglado:** todos los recursos heredan de `AuthenticatedResource`, que aplica `@require_auth` a todos los métodos |
 | ~~3~~ | Favoritos roto por dos lados | `endpoints/favorites.py:12,69` | Conectaba a `favorites.json` que no existe, `add_favorite` fallaba en silencio y `DELETE` llamaba a `save_favorites()` que no existía → 500. **Arreglado:** ahora usa el mismo `db.json` y el borrado pasa por `remove_by_user_and_product` del repositorio |
 | ~~4~~ | IDs duplicados | `db.json` (productos 21 y 23 repetidos) | Los IDs se calculaban con `len() + 1`. **Arreglado:** limpié los duplicados del json (quedaron 1..24) y el Factory genera con `max(id) + 1` |
 | 5 | La validación de categoría duplicada no sirve | `endpoints/categories.py:50` | Compara un string contra una lista de dicts → nunca es `True` → se crean duplicados |
 | 6 | `DELETE /categories` funciona de milagro | `endpoints/categories.py:72,85` | Hay un `parse_args()` muerto antes del `add_argument`, y el filtro compara `cat["name"]` contra un dict. Hoy "funciona" porque `remove_category` sí escribe el archivo bien, pero el estado en memoria queda mal y el primer parse no hace nada |
 | 7 | `POST/DELETE /categories/<id>` da 500 | `endpoints/categories.py:34,65` | Los métodos no reciben `category_id` → `TypeError` |
 | 8 | `GET /products` prioriza mal | `endpoints/products.py:30` | El filtro `?category=` le gana al id: `/products/1?category=women` devuelve una lista y no el producto 1. Además hay un `parse_args()` que no se usa |
-| 9 | `POST /auth` sin body da error feo | `endpoints/auth.py:6` | `request.json.get(...)` revienta si no llega JSON → Flask responde 415 en HTML, debería ser un 400 en JSON |
+| ~~9~~ | `POST /auth` sin body da error feo | `endpoints/auth.py:6` | `request.json.get(...)` reventaba si no llegaba JSON → Flask respondía 415 en HTML. **Arreglado:** se valida la entrada y responde 400 en JSON |
 
 ## 3. Code smells y problemas de diseño
 
@@ -74,7 +74,7 @@ comparo estos números con los del código refactorizado.
 4. Limpieza: código muerto + `config.py` + fix del token (hecho)
 5. Capa de datos: Singleton + Repository + Template Method (hecho)
 6. Modelos + Factory (IDs con `max() + 1`) (hecho)
-7. Auth: Strategy + Decorator (pendiente)
+7. Auth: Strategy + Decorator (hecho)
 8. Service Layer con reglas de negocio (pendiente)
 9. Resources delgados + App Factory + inyección de dependencias (pendiente)
 10. Manejo de errores y logging (pendiente)
