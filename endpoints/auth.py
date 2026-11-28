@@ -1,13 +1,10 @@
 from flask import request
 from flask_restful import Resource
 
-from authentication import AuthService, StaticTokenValidator
-
 
 class AuthenticationResource(Resource):
-    def __init__(self):
-        # mas adelante el servicio se inyecta desde la app factory
-        self.auth_service = AuthService(StaticTokenValidator())
+    def __init__(self, auth_service):
+        self.auth_service = auth_service
 
     def post(self):
         data = request.get_json(silent=True)

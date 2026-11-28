@@ -31,8 +31,8 @@ caracterización que documentan el comportamiento actual: **15 tests pasan y
 | ~~4~~ | IDs duplicados | `db.json` (productos 21 y 23 repetidos) | Los IDs se calculaban con `len() + 1`. **Arreglado:** limpié los duplicados del json (quedaron 1..24) y el Factory genera con `max(id) + 1` |
 | ~~5~~ | La validación de categoría duplicada no sirve | `endpoints/categories.py:50` | Comparaba un string contra una lista de dicts → nunca era `True`. **Arreglado:** la regla vive en `CategoryService` y compara nombre contra nombre sin importar mayúsculas |
 | 6 | `DELETE /categories` funciona de milagro | `endpoints/categories.py:72,85` | Hay un `parse_args()` muerto antes del `add_argument`, y el filtro compara `cat["name"]` contra un dict. Hoy "funciona" porque `remove_category` sí escribe el archivo bien, pero el estado en memoria queda mal y el primer parse no hace nada |
-| 7 | `POST/DELETE /categories/<id>` da 500 | `endpoints/categories.py:34,65` | Los métodos no reciben `category_id` → `TypeError` |
-| 8 | `GET /products` prioriza mal | `endpoints/products.py:30` | El filtro `?category=` le gana al id: `/products/1?category=women` devuelve una lista y no el producto 1. Además hay un `parse_args()` que no se usa |
+| ~~7~~ | `POST/DELETE /categories/<id>` da 500 | `endpoints/categories.py:34,65` | Los métodos no recibían `category_id` → `TypeError`. **Arreglado:** la ruta con id ahora tiene su propio recurso con solo GET, así que los demás métodos responden 405 |
+| ~~8~~ | `GET /products` prioriza mal | `endpoints/products.py:30` | El filtro `?category=` le ganaba al id. **Arreglado:** ahora el id de la ruta se revisa primero |
 | ~~9~~ | `POST /auth` sin body da error feo | `endpoints/auth.py:6` | `request.json.get(...)` reventaba si no llegaba JSON → Flask respondía 415 en HTML. **Arreglado:** se valida la entrada y responde 400 en JSON |
 
 ## 3. Code smells y problemas de diseño
@@ -76,7 +76,7 @@ comparo estos números con los del código refactorizado.
 6. Modelos + Factory (IDs con `max() + 1`) (hecho)
 7. Auth: Strategy + Decorator (hecho)
 8. Service Layer con reglas de negocio (hecho)
-9. Resources delgados + App Factory + inyección de dependencias (pendiente)
+9. Resources delgados + App Factory + inyección de dependencias (hecho)
 10. Manejo de errores y logging (pendiente)
 11. Tests finales (quitar xfails) + README (pendiente)
 12. Diagramas, métricas después, decisiones → este documento (pendiente)
@@ -114,7 +114,7 @@ Las tomé con Postman corriendo el código original. Están en `capturas/antes/`
 - [ ] Se mantiene JSON como almacenamiento (no meto SQL: la actividad es de patrones, no de base de datos).
 - [ ] Se respeta el contrato de la API salvo los fixes de bugs (mismos paths, mismos campos).
 - [ ] El token sigue siendo falso pero centralizado en config; la idea de la actividad es el diseño, no la seguridad real.
-- [ ] `reqparse` se elimina (deprecado) → `request.get_json()`.
+- [x] `reqparse` se elimina (deprecado) → `request.get_json()`.
 - [x] `db_bck.json`: lo borré en la limpieza. Git ya hace de respaldo, y un backup suelto dentro del repo solo invita a usar la versión vieja por error.
 - [ ] Por qué no usé más patrones (Observer, Chain of Responsibility...): pendiente de escribir al final.
 

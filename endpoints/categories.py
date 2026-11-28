@@ -1,46 +1,48 @@
-from flask_restful import reqparse
+from flask import request
 
 from authentication import AuthenticatedResource
-from factory import EntityFactory
-from repositories.categories import CategoryRepository
-from services.categories import CategoryService
 from services.exceptions import ApiError
-from utils.json_store import JsonStore
 
 
 class CategoriesResource(AuthenticatedResource):
-    def __init__(self):
-        store = JsonStore()
-        self.category_service = CategoryService(
-            CategoryRepository(store),
-            EntityFactory(),
-        )
-        self.parser = reqparse.RequestParser()
+    """Coleccion de categorias: GET, POST y DELETE."""
 
-    def get(self, category_id=None):
-        try:
-            if category_id is not None:
-                return self.category_service.get_by_id(category_id)
-            return self.category_service.get_all()
-        except ApiError as e:
-            return {'message': e.message}, e.status_code
+    def __init__(self, category_service):
+        self.category_service = category_service
+
+    def get(self):
+        return self.category_service.get_all()
 
     def post(self):
-        self.parser.add_argument('name', type=str, required=True, help='Name of the category')
-        args = self.parser.parse_args()
-
         try:
-            self.category_service.create(args['name'])
+            data = request.get_json(silent=True) or {}
+            self.category_service.create(data.get('name'))
             return {'message': 'Category added successfully'}, 201
         except ApiError as e:
             return {'message': e.message}, e.status_code
 
     def delete(self):
-        self.parser.add_argument('name', type=str, required=True, help='Name of the category')
-        args = self.parser.parse_args()
-
         try:
-            self.category_service.delete(args['name'])
+            data = request.get_json(silent=True) or {}
+            self.category_service.delete(data.get('name'))
             return {'message': 'Category removed successfully'}, 200
+        except ApiError as e:
+            return {'message': e.message}, e.status_code
+
+
+class CategoryResource(AuthenticatedResource):
+    """Una categoria por id, solo GET.
+
+    Antes la ruta /categories/<id> caia en la misma clase y POST y DELETE
+    reventaban con TypeError porque no recibian category_id (bug 7). Ahora
+    esos metodos ni existen aca, asi que Flask responde 405 solito.
+    """
+
+    def __init__(self, category_service):
+        self.category_service = category_service
+
+    def get(self, category_id):
+        try:
+            return self.category_service.get_by_id(category_id)
         except ApiError as e:
             return {'message': e.message}, e.status_code

@@ -53,9 +53,8 @@ def test_eliminar_categoria_existente(client, auth_headers):
     assert 'men' not in nombres
 
 
-@pytest.mark.xfail(reason='bug 7: la ruta /categories/<id> solo funciona con GET; POST y '
-                          'DELETE no reciben category_id y revientan con TypeError (500)',
-                   strict=True)
 def test_bug7_post_sobre_categoria_por_id_no_deberia_dar_500(client, auth_headers):
+    """Arreglado: la ruta /categories/<id> ahora tiene su propio recurso que
+    solo define GET, asi que POST y DELETE devuelven 405 sin reventar."""
     resp = client.post('/categories/1', headers=auth_headers, json={'name': 'x'})
     assert resp.status_code in (405, 404)

@@ -69,10 +69,9 @@ def test_nuevo_producto_recibe_el_siguiente_id(client, auth_headers):
     assert resp.get_json()['product']['id'] == max_id + 1
 
 
-@pytest.mark.xfail(reason='bug 8: el filtro por categoria le gana al id, asi que '
-                          '/products/1?category=women devuelve una lista y no el producto 1',
-                   strict=True)
 def test_bug8_el_id_deberia_tener_prioridad_sobre_el_filtro(client, auth_headers):
+    """Arreglado: en GET /products ahora se revisa primero el id de la ruta
+    y despues el filtro ?category=."""
     resp = client.get('/products/1?category=women', headers=auth_headers)
     assert resp.status_code == 200
     body = resp.get_json()
