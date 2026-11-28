@@ -13,7 +13,7 @@ import pytest
 from app import app
 
 
-TOKEN_VALIDO = 'abcd1234'  # el que espera is_valid_token
+TOKEN_VALIDO = 'abcd12345'  # el que ahora comparten /auth y is_valid_token via config.AUTH_TOKEN
 USERNAME = 'student'
 PASSWORD = 'desingp'
 

@@ -23,11 +23,9 @@ def test_login_con_contrasena_mala_da_401(client):
     assert resp.status_code == 401
 
 
-@pytest.mark.xfail(reason='bug 1: el token que devuelve el login (abcd12345) no coincide '
-                          'con el que valida is_valid_token (abcd1234), asi que todo da 401',
-                   strict=True)
 def test_bug1_el_token_del_login_deberia_servir_para_los_endpoints(client):
-    """Con el token que te da /auth, GET /products deberia responder 200."""
+    """Arreglado en el commit de limpieza: /auth y is_valid_token ahora usan
+    la misma constante (config.AUTH_TOKEN). Antes daba 401 con el token del login."""
     token = login(client)
     resp = client.get('/products', headers={'Authorization': token})
     assert resp.status_code == 200

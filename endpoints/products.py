@@ -1,42 +1,42 @@
-from flask_restful import Resource, reqparse
-import json
 from flask import request
+from flask_restful import Resource, reqparse
+
+from config import AUTH_TOKEN, DB_FILE
 from utils.database_connection import DatabaseConnection
 
+
 def is_valid_token(token):
-    return token == 'abcd1234'
+    return token == AUTH_TOKEN
+
 
 class ProductsResource(Resource):
     def __init__(self):
-       
-        self.db = DatabaseConnection('db.json')
+        self.db = DatabaseConnection(DB_FILE)
         self.db.connect()
 
         self.products = self.db.get_products()
-        self.parser = reqparse.RequestParser()
-        
+
     def get(self, product_id=None):
-        args = self.parser.parse_args()
         token = request.headers.get('Authorization')
         category_filter = request.args.get('category')
-      
+
         if not token:
-            return { 'message': 'Unauthorized acces token not found'}, 401
+            return {'message': 'Unauthorized acces token not found'}, 401
 
         if not is_valid_token(token):
-           return { 'message': 'Unauthorized invalid token'}, 401
+            return {'message': 'Unauthorized invalid token'}, 401
 
         if category_filter:
             filtered_products = [p for p in self.products if p['category'].lower() == category_filter.lower()]
-            return filtered_products 
-        
+            return filtered_products
+
         if product_id is not None:
             product = next((p for p in self.products if p['id'] == product_id), None)
             if product is not None:
                 return product
             else:
                 return {'message': 'Product not found'}, 404
-              
+
         return self.products
 
     def post(self):
@@ -57,5 +57,3 @@ class ProductsResource(Resource):
         self.products.append(new_product)
         self.db.add_product(new_product)
         return {'mensaje': 'Product added', 'product': new_product}, 201
-
-

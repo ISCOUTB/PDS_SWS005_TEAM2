@@ -25,7 +25,7 @@ caracterización que documentan el comportamiento actual: **15 tests pasan y
 
 | # | Bug | Dónde | Qué pasa |
 |---|-----|-------|----------|
-| 1 | El login devuelve un token que no sirve | `endpoints/auth.py:10` | `/auth` entrega `abcd12345` pero `is_valid_token` valida `abcd1234` → todo da 401 |
+| ~~1~~ | El login devuelve un token que no sirve | `endpoints/auth.py:10` | `/auth` entregaba `abcd12345` pero `is_valid_token` validaba `abcd1234` → todo daba 401. **Arreglado:** ambos usan la misma constante `config.AUTH_TOKEN` |
 | 2 | `POST /products` no pide token | `endpoints/products.py:42` | Es el único método que no valida auth, cualquiera puede crear productos |
 | 3 | Favoritos roto por dos lados | `endpoints/favorites.py:12,69` | Conecta a `favorites.json` que no existe (los favoritos están en `db.json`), `add_favorite` falla en silencio y `DELETE` llama a `save_favorites()` que no existe → 500 |
 | 4 | IDs duplicados | `db.json` (productos 21 y 23 repetidos) | Los IDs se calculan con `len() + 1` en vez de `max(id) + 1` |
@@ -71,7 +71,7 @@ comparo estos números con los del código refactorizado.
 1. Entorno: `.gitignore` y venv (hecho)
 2. Tests de caracterización con los bugs marcados como `xfail` (hecho)
 3. Inventario inicial (este documento) (hecho)
-4. Limpieza: código muerto + `config.py` + fix del token (pendiente)
+4. Limpieza: código muerto + `config.py` + fix del token (hecho)
 5. Capa de datos: Singleton + Repository + Template Method (pendiente)
 6. Modelos + Factory (IDs con `max() + 1`) (pendiente)
 7. Auth: Strategy + Decorator (pendiente)
@@ -115,7 +115,7 @@ Las tomé con Postman corriendo el código original. Están en `capturas/antes/`
 - [ ] Se respeta el contrato de la API salvo los fixes de bugs (mismos paths, mismos campos).
 - [ ] El token sigue siendo falso pero centralizado en config; la idea de la actividad es el diseño, no la seguridad real.
 - [ ] `reqparse` se elimina (deprecado) → `request.get_json()`.
-- [ ] `db_bck.json`: decisión pendiente (ver commit de limpieza).
+- [x] `db_bck.json`: lo borré en la limpieza. Git ya hace de respaldo, y un backup suelto dentro del repo solo invita a usar la versión vieja por error.
 - [ ] Por qué no usé más patrones (Observer, Chain of Responsibility...): pendiente de escribir al final.
 
 <!-- TODO (Fase 4): tabla problema → patrón → commit con enlaces,

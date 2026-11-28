@@ -1,10 +1,12 @@
-from flask_restful import Resource, reqparse
-import json
 from flask import request
+from flask_restful import Resource, reqparse
+
+from config import AUTH_TOKEN
 from utils.database_connection import DatabaseConnection
 
+
 def is_valid_token(token):
-    return token == 'abcd1234'
+    return token == AUTH_TOKEN
 
 
 class FavoritesResource(Resource):
@@ -16,7 +18,7 @@ class FavoritesResource(Resource):
 
     def get(self):
         token = request.headers.get('Authorization')
-        
+
         if not token:
             return {'message': 'Unauthorized access token not found'}, 401
 
@@ -31,11 +33,10 @@ class FavoritesResource(Resource):
         parser.add_argument('user_id', type=int, required=True, help='User ID')
         parser.add_argument('product_id', type=int, required=True, help='Product ID')
         if not token:
-            return { 'message': 'Unauthorized acces token not found'}, 401
+            return {'message': 'Unauthorized acces token not found'}, 401
 
         if not is_valid_token(token):
-           return { 'message': 'Unauthorized invalid token'}, 401
-
+            return {'message': 'Unauthorized invalid token'}, 401
 
         args = parser.parse_args()
         new_favorite = {
@@ -50,10 +51,10 @@ class FavoritesResource(Resource):
     def delete(self):
         token = request.headers.get('Authorization')
         if not token:
-            return { 'message': 'Unauthorized acces token not found'}, 401
+            return {'message': 'Unauthorized acces token not found'}, 401
 
         if not is_valid_token(token):
-           return { 'message': 'Unauthorized invalid token'}, 401
+            return {'message': 'Unauthorized invalid token'}, 401
 
         parser = reqparse.RequestParser()
         parser.add_argument('user_id', type=int, required=True, help='User ID')
