@@ -8,9 +8,12 @@ todos los repositorios trabajan sobre la misma copia en memoria.
 """
 
 import json
+import logging
 import threading
 
 from config import DB_FILE
+
+logger = logging.getLogger(__name__)
 
 
 class JsonStore:
@@ -39,7 +42,8 @@ class JsonStore:
             with open(self.file_path, 'r', encoding='utf-8') as f:
                 return json.load(f)
         except FileNotFoundError:
-            # si el archivo no existe se arranca vacio
+            # si el archivo no existe se arranca vacio, pero queda registrado
+            logger.warning('el archivo %s no existe, arranco vacio', self.file_path)
             return {}
 
     def get(self, key):

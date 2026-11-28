@@ -1,4 +1,4 @@
-from flask import Flask
+from flask import Flask, got_request_exception
 from flask_restful import Api
 
 from authentication import AuthService, StaticTokenValidator
@@ -12,6 +12,7 @@ from repositories.categories import CategoryRepository
 from repositories.favorites import FavoriteRepository
 from repositories.products import ProductRepository
 from services.categories import CategoryService
+from services.exceptions import ApiError
 from services.favorites import FavoriteService
 from services.products import ProductService
 from utils.json_store import JsonStore
@@ -54,6 +55,15 @@ def create_app():
 
     api.add_resource(FavoritesResource, '/favorites',
                      resource_class_kwargs={'favorite_service': favorite_service})
+
+    # los errores de negocio son HTTPException, asi que flask-restful ya los
+    # convierte en json con su codigo. Aca solo los dejamos registrados en el
+    # log para no perderlos.
+    def _log_business_error(sender, exception, **extra):
+        if isinstance(exception, ApiError):
+            app.logger.warning('error de negocio: %s (%s)', exception.message, exception.code)
+
+    got_request_exception.connect(_log_business_error, sender=app)
 
     return app
 
