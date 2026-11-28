@@ -1,8 +1,9 @@
 from flask import request
 from flask_restful import Resource, reqparse
 
-from config import AUTH_TOKEN, DB_FILE
-from utils.database_connection import DatabaseConnection
+from config import AUTH_TOKEN
+from repositories.products import ProductRepository
+from utils.json_store import JsonStore
 
 
 def is_valid_token(token):
@@ -11,10 +12,8 @@ def is_valid_token(token):
 
 class ProductsResource(Resource):
     def __init__(self):
-        self.db = DatabaseConnection(DB_FILE)
-        self.db.connect()
-
-        self.products = self.db.get_products()
+        # el JsonStore es singleton, no importa que se pida en cada request
+        self.products_repo = ProductRepository(JsonStore())
 
     def get(self, product_id=None):
         token = request.headers.get('Authorization')
@@ -27,17 +26,15 @@ class ProductsResource(Resource):
             return {'message': 'Unauthorized invalid token'}, 401
 
         if category_filter:
-            filtered_products = [p for p in self.products if p['category'].lower() == category_filter.lower()]
-            return filtered_products
+            return self.products_repo.get_by_category(category_filter)
 
         if product_id is not None:
-            product = next((p for p in self.products if p['id'] == product_id), None)
+            product = self.products_repo.get_by_id(product_id)
             if product is not None:
                 return product
-            else:
-                return {'message': 'Product not found'}, 404
+            return {'message': 'Product not found'}, 404
 
-        return self.products
+        return self.products_repo.get_all()
 
     def post(self):
         token = request.headers.get('Authorization')
@@ -48,12 +45,11 @@ class ProductsResource(Resource):
 
         args = parser.parse_args()
         new_product = {
-            'id': len(self.products) + 1,
+            'id': len(self.products_repo.get_all()) + 1,
             'name': args['name'],
             'category': args['category'],
             'price': args['price']
         }
 
-        self.products.append(new_product)
-        self.db.add_product(new_product)
+        self.products_repo.add(new_product)
         return {'mensaje': 'Product added', 'product': new_product}, 201

@@ -11,6 +11,7 @@ import shutil
 import pytest
 
 from app import app
+from utils.json_store import JsonStore
 
 
 TOKEN_VALIDO = 'abcd12345'  # el que ahora comparten /auth y is_valid_token via config.AUTH_TOKEN
@@ -23,6 +24,9 @@ def client(tmp_path, monkeypatch):
     """Client de Flask apuntando a una copia temporal de db.json."""
     shutil.copy('db.json', tmp_path / 'db.json')
     monkeypatch.chdir(tmp_path)
+    # el JsonStore es singleton, asi que lo reinicio para que cada test
+    # trabaje con su propia copia del json en su directorio temporal
+    JsonStore._instance = None
     with app.test_client() as c:
         yield c
 
