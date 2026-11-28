@@ -29,12 +29,16 @@ def test_crear_categoria(client, auth_headers):
     assert resp.status_code == 201
 
 
-@pytest.mark.xfail(reason='bug 5: la validacion de duplicados compara un string contra una '
-                          'lista de dicts, nunca es True, asi que se pueden crear categorias '
-                          'repetidas', strict=True)
 def test_bug5_no_se_deberia_poder_crear_una_categoria_duplicada(client, auth_headers):
+    """Arreglado: la regla ahora vive en CategoryService y compara nombre
+    contra nombre (sin importar mayusculas). Antes comparaba un string
+    contra una lista de dicts y nunca detectaba el duplicado."""
     client.post('/categories', headers=auth_headers, json={'name': 'men'})
     resp = client.post('/categories', headers=auth_headers, json={'name': 'men'})
+    assert resp.status_code == 400
+
+    # y tampoco deberia dejar pasarla con mayusculas distintas
+    resp = client.post('/categories', headers=auth_headers, json={'name': 'MEN'})
     assert resp.status_code == 400
 
 

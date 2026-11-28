@@ -1,16 +1,25 @@
 from flask_restful import reqparse
 
 from authentication import AuthenticatedResource
+from factory import EntityFactory
 from repositories.favorites import FavoriteRepository
+from repositories.products import ProductRepository
+from services.exceptions import ApiError
+from services.favorites import FavoriteService
 from utils.json_store import JsonStore
 
 
 class FavoritesResource(AuthenticatedResource):
     def __init__(self):
-        self.favorites_repo = FavoriteRepository(JsonStore())
+        store = JsonStore()
+        self.favorite_service = FavoriteService(
+            FavoriteRepository(store),
+            ProductRepository(store),
+            EntityFactory(),
+        )
 
     def get(self):
-        return self.favorites_repo.get_all(), 200
+        return self.favorite_service.get_all(), 200
 
     def post(self):
         parser = reqparse.RequestParser()
@@ -18,13 +27,11 @@ class FavoritesResource(AuthenticatedResource):
         parser.add_argument('product_id', type=int, required=True, help='Product ID')
         args = parser.parse_args()
 
-        new_favorite = {
-            'user_id': args['user_id'],
-            'product_id': args['product_id']
-        }
-
-        self.favorites_repo.add(new_favorite)
-        return {'message': 'Product added to favorites', 'favorite': new_favorite}, 201
+        try:
+            favorite = self.favorite_service.create(args['user_id'], args['product_id'])
+            return {'message': 'Product added to favorites', 'favorite': favorite}, 201
+        except ApiError as e:
+            return {'message': e.message}, e.status_code
 
     def delete(self):
         parser = reqparse.RequestParser()
@@ -32,5 +39,8 @@ class FavoritesResource(AuthenticatedResource):
         parser.add_argument('product_id', type=int, required=True, help='Product ID')
         args = parser.parse_args()
 
-        self.favorites_repo.remove_by_user_and_product(args['user_id'], args['product_id'])
-        return {'message': 'Product removed from favorites'}, 200
+        try:
+            self.favorite_service.delete(args['user_id'], args['product_id'])
+            return {'message': 'Product removed from favorites'}, 200
+        except ApiError as e:
+            return {'message': e.message}, e.status_code
