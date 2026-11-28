@@ -1,7 +1,10 @@
+from dataclasses import asdict
+
 from flask import request
 from flask_restful import Resource, reqparse
 
 from config import AUTH_TOKEN
+from factory import EntityFactory
 from repositories.categories import CategoryRepository
 from utils.json_store import JsonStore
 
@@ -13,6 +16,7 @@ def is_valid_token(token):
 class CategoriesResource(Resource):
     def __init__(self):
         self.categories_repo = CategoryRepository(JsonStore())
+        self.factory = EntityFactory()
         self.parser = reqparse.RequestParser()
 
     def get(self, category_id=None):
@@ -45,12 +49,9 @@ class CategoriesResource(Resource):
         if new_category_name in categories:
             return {'message': 'Category already exists'}, 400
 
-        new_category = {
-            'id': len(categories) + 1,
-            'name': new_category_name
-        }
+        new_category = self.factory.create_category(new_category_name, categories)
 
-        self.categories_repo.add(new_category)
+        self.categories_repo.add(asdict(new_category))
         return {'message': 'Category added successfully'}, 201
 
     def delete(self):

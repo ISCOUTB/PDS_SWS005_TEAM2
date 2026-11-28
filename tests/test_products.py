@@ -50,12 +50,23 @@ def test_bug2_crear_producto_sin_token_deberia_dar_401(client):
     assert resp.status_code == 401
 
 
-@pytest.mark.xfail(reason='bug 4: hay ids duplicados en db.json (21 y 23) porque los ids '
-                          'se calculan con len() + 1', strict=True)
 def test_bug4_los_ids_de_los_productos_deberian_ser_unicos(client, auth_headers):
+    """Arreglado: limpie los ids duplicados de db.json y el factory genera
+    ids nuevos con max() + 1 en vez de len() + 1."""
     resp = client.get('/products', headers=auth_headers)
     ids = [p['id'] for p in resp.get_json()]
     assert len(ids) == len(set(ids))
+
+
+def test_nuevo_producto_recibe_el_siguiente_id(client, auth_headers):
+    """El factory asigna max(id) + 1, no len() + 1."""
+    resp = client.get('/products', headers=auth_headers)
+    max_id = max(p['id'] for p in resp.get_json())
+
+    resp = client.post('/products', headers=auth_headers,
+                       json={'name': 'Camisa nueva', 'category': 'men', 'price': 25.0})
+    assert resp.status_code == 201
+    assert resp.get_json()['product']['id'] == max_id + 1
 
 
 @pytest.mark.xfail(reason='bug 8: el filtro por categoria le gana al id, asi que '

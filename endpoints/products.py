@@ -1,7 +1,10 @@
+from dataclasses import asdict
+
 from flask import request
 from flask_restful import Resource, reqparse
 
 from config import AUTH_TOKEN
+from factory import EntityFactory
 from repositories.products import ProductRepository
 from utils.json_store import JsonStore
 
@@ -14,6 +17,7 @@ class ProductsResource(Resource):
     def __init__(self):
         # el JsonStore es singleton, no importa que se pida en cada request
         self.products_repo = ProductRepository(JsonStore())
+        self.factory = EntityFactory()
 
     def get(self, product_id=None):
         token = request.headers.get('Authorization')
@@ -44,12 +48,12 @@ class ProductsResource(Resource):
         parser.add_argument('price', type=float, required=True, help='Price of the product')
 
         args = parser.parse_args()
-        new_product = {
-            'id': len(self.products_repo.get_all()) + 1,
-            'name': args['name'],
-            'category': args['category'],
-            'price': args['price']
-        }
+        new_product = self.factory.create_product(
+            args['name'],
+            args['category'],
+            args['price'],
+            self.products_repo.get_all(),
+        )
 
-        self.products_repo.add(new_product)
-        return {'mensaje': 'Product added', 'product': new_product}, 201
+        self.products_repo.add(asdict(new_product))
+        return {'mensaje': 'Product added', 'product': asdict(new_product)}, 201
