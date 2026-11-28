@@ -78,7 +78,7 @@ comparo estos números con los del código refactorizado.
 8. Service Layer con reglas de negocio (hecho)
 9. Resources delgados + App Factory + inyección de dependencias (hecho)
 10. Manejo de errores y logging (hecho)
-11. Tests finales (quitar xfails) + README (pendiente)
+11. Tests finales (quitar xfails) + README (hecho)
 12. Diagramas, métricas después, decisiones → este documento (pendiente)
 13. Revisión con un compañero (PR en GitHub) (pendiente)
 14. Reflexión final (pendiente)

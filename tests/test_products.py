@@ -43,6 +43,18 @@ def test_crear_producto_con_token_y_datos_validos(client, auth_headers):
     assert resp.get_json()['product']['name'] == 'Camisa nueva'
 
 
+def test_no_se_puede_crear_producto_con_precio_negativo(client, auth_headers):
+    resp = client.post('/products', headers=auth_headers,
+                       json={'name': 'x', 'category': 'men', 'price': -5})
+    assert resp.status_code == 400
+
+
+def test_no_se_puede_crear_producto_con_categoria_inexistente(client, auth_headers):
+    resp = client.post('/products', headers=auth_headers,
+                       json={'name': 'x', 'category': 'otra', 'price': 5})
+    assert resp.status_code == 400
+
+
 def test_bug2_crear_producto_sin_token_deberia_dar_401(client):
     """Arreglado: ahora todos los recursos heredan de AuthenticatedResource,
     que aplica @require_auth a todos los metodos, incluido el POST."""

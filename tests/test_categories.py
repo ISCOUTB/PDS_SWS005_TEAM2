@@ -53,6 +53,11 @@ def test_eliminar_categoria_existente(client, auth_headers):
     assert 'men' not in nombres
 
 
+def test_borrar_categoria_inexistente_da_404(client, auth_headers):
+    resp = client.delete('/categories', headers=auth_headers, json={'name': 'nada'})
+    assert resp.status_code == 404
+
+
 def test_bug7_post_sobre_categoria_por_id_no_deberia_dar_500(client, auth_headers):
     """Arreglado: la ruta /categories/<id> ahora tiene su propio recurso que
     solo define GET, asi que POST y DELETE devuelven 405 sin reventar."""

@@ -34,3 +34,9 @@ def test_bug3b_eliminar_favorito_deberia_dar_200(client, auth_headers):
     resp = client.delete('/favorites', headers=auth_headers,
                          json={'user_id': 1, 'product_id': 2})
     assert resp.status_code == 200
+
+
+def test_no_se_puede_agregar_favorito_de_producto_inexistente(client, auth_headers):
+    resp = client.post('/favorites', headers=auth_headers,
+                       json={'user_id': 1, 'product_id': 9999})
+    assert resp.status_code == 404
