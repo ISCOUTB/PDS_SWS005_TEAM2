@@ -87,7 +87,7 @@ bajó casi a la mitad y los 9 bugs quedaron cubiertos por tests que pasan.
 11. Tests finales (quitar los xfail) (hecho)
 12. Diagramas, métricas después, decisiones → este documento (hecho)
 13. Revisión con un compañero (PR en GitHub) (pendiente)
-14. Reflexión final (pendiente)
+14. Reflexión final (hecho)
 
 ## 6. Capturas de pantalla
 
@@ -243,9 +243,38 @@ classDiagram
 
 ## 10. Reflexión final
 
-<!-- TODO: la escribo yo al final, despues de la revision con el par.
-     Puntos que quiero tocar:
-     - que fue lo mas facil (identificar los bugs con los tests de caracterizacion)
-     - que fue lo mas dificil (el singleton con los tests, la DI)
-     - que patron me parecio mas util y por que
-     - que haria distinto -->
+Lo más fácil fue encontrar los problemas. Con la app corriendo y Postman fue
+cuestión de minutos: el login entregaba un token que después daba 401 en todos
+lados, el DELETE de favoritos reventaba con AttributeError y las categorías se
+podían duplicar sin freno. Lo que me ordenó el trabajo fueron los tests de
+caracterización: un test por endpoint que documentara cómo funcionaba todo hoy
+(aunque estuviera mal) y cada bug marcado con xfail. Así, cada vez que tocaba
+algo corría pytest y sabía al toque si había roto algo o si había arreglado el
+bug que tocaba.
+
+Lo que más me costó fue la capa de datos. El Singleton sonaba fácil en la
+teoría, pero probarlo es otra cosa, porque un singleton con estado es justo lo
+que no quieres en los tests: al final reinicié la instancia en el fixture para
+que cada test trabajara con su propia copia de db.json. También sufrí con el
+manejo de errores: registré un error handler en Flask y no hacía nada, y después
+de darle vueltas entendí que flask-restful intercepta las excepciones de sus
+endpoints y a las que no son HTTPException les pone un 500 genérico. La
+solución (que mis excepciones hereden de HTTPException) no estaba en los
+ejemplos que había visto y me tocó descubrirla probando.
+
+Los patrones que más me sirvieron fueron el Repository con Template Method y el
+Decorator. El primero acabó con la God class: de una clase con get_/add_
+copiados para tres entidades pasé a un BaseRepository con el flujo común y tres
+subclases de pocas líneas. El segundo borró de una los 8 bloques de validación
+de token repetidos y de paso tapó el hueco del POST /products, que ni siquiera
+pedía token. El que más me sorprendió fue la inyección de dependencias: pensé
+que era un cambio cosmético, pero gracias a eso pude probar los services con
+repos falsos, algo imposible con el código original.
+
+También me gustó ver los números al final: pylint pasó de 6.27 a 8.00 y la
+complejidad promedio bajó de 3.24 a 1.86.
+
+Si lo hiciera de nuevo, iría anotando las decisiones de diseño a medida que las
+tomo, porque al redactar el informe tuve que reconstruir el porqué de varias
+cosas. Y escribiría los tests unitarios de los services desde el primer commit
+de patrones, no al final.
