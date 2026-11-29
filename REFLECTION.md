@@ -111,9 +111,21 @@ Las tomé con Postman corriendo el código original. Están en `capturas/antes/`
 
 ### Después (refactorizado)
 
-<!-- TODO: capturas de los mismos 7 flujos pero en la rama refactor,
-     guardadas en capturas/despues/ (login funciona, 401 en POST sin token,
-     200 en favorites, 400 en duplicada, 405 en categories/1 y el producto 1). -->
+Las mismas 7 peticiones contra el código refactorizado. Están en `capturas/despues/`.
+
+![El login responde 200 y su token ahora sirve](capturas/despues/01-login.png)
+
+![Bug 1 arreglado: GET /products con el token del login responde 200](capturas/despues/02-products-token-login.png)
+
+![Bug 2 arreglado: POST /products sin header Authorization responde 401](capturas/despues/03-crear-producto-sin-token.png)
+
+![Bug 3 arreglado: DELETE /favorites responde 200](capturas/despues/04-borrar-favorito.png)
+
+![Bug 5 arreglado: la categoria duplicada responde 400](capturas/despues/05-categoria-duplicada.png)
+
+![Bug 7 arreglado: POST a /categories/1 responde 405](capturas/despues/06-post-categoria-id.png)
+
+![Bug 8 arreglado: GET /products/1?category=women devuelve el producto 1](capturas/despues/07-filtro-vs-id.png)
 
 ## 7. Supuestos y decisiones de diseño
 
