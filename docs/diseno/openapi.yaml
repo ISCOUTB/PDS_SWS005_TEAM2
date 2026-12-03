@@ -1,0 +1,399 @@
+openapi: 3.0.3
+info:
+  title: Tienda API - modulo de Carrito y Pedidos
+  version: 1.1.0
+  description: |
+    Contrato del modulo nuevo de la fase 1 (carrito y pedidos) mas los endpoints
+    existentes que el frontend necesita. Es el acuerdo entre frontend y backend:
+    si algo cambia, se cambia primero aca.
+
+    Autenticacion: `POST /auth` devuelve un token. Se envia tal cual en el header
+    `Authorization` (sin el prefijo `Bearer`).
+servers:
+  - url: http://127.0.0.1:5000
+    description: Servidor local de desarrollo (python app.py)
+security:
+  - TokenAuth: []
+tags:
+  - name: auth
+  - name: products
+    description: Existente, se documenta porque el frontend lo usa
+  - name: cart
+    description: Nuevo
+  - name: orders
+    description: Nuevo
+
+paths:
+  /auth:
+    post:
+      tags: [auth]
+      summary: Login, devuelve el token
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username, password]
+              properties:
+                username: {type: string, example: student}
+                password: {type: string, example: desingp}
+      responses:
+        '200':
+          description: Token valido
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token: {type: string, example: abcd12345}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+
+  /products:
+    get:
+      tags: [products]
+      summary: Lista productos (opcionalmente por categoria)
+      parameters:
+        - in: query
+          name: category
+          schema: {type: string, example: men}
+      responses:
+        '200':
+          description: Productos
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: '#/components/schemas/Product'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+
+  /cart/{user_id}:
+    get:
+      tags: [cart]
+      summary: Contenido del carrito con subtotal
+      parameters:
+        - $ref: '#/components/parameters/UserIdPath'
+      responses:
+        '200':
+          description: Carrito (vacio si el usuario no tiene items)
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Cart'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+
+  /cart/items:
+    post:
+      tags: [cart]
+      summary: Agrega un producto al carrito
+      description: |
+        Si el producto ya esta en el carrito, se suma la cantidad.
+        La cantidad total por producto queda entre 1 y 10.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/CartItemInput'}
+      responses:
+        '201':
+          description: Item agregado o actualizado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message: {type: string, example: Product added to cart}
+                  cart: {$ref: '#/components/schemas/Cart'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    delete:
+      tags: [cart]
+      summary: Quita un producto del carrito
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [user_id, product_id]
+              properties:
+                user_id: {type: integer, example: 7}
+                product_id: {type: integer, example: 1}
+      responses:
+        '200':
+          description: Item eliminado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message: {type: string, example: Product removed from cart}
+                  cart: {$ref: '#/components/schemas/Cart'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+
+  /cart/{user_id}/total:
+    get:
+      tags: [cart]
+      summary: Total del carrito con una politica de precios
+      parameters:
+        - $ref: '#/components/parameters/UserIdPath'
+        - $ref: '#/components/parameters/PricingQuery'
+      responses:
+        '200':
+          description: Desglose del precio
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/PriceBreakdown'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+
+  /pricing:
+    get:
+      tags: [cart]
+      summary: Politicas de precio disponibles (para el selector del frontend)
+      responses:
+        '200':
+          description: Codigos y descripciones
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    code: {type: string, example: VOLUME3X2}
+                    description: {type: string, example: Lleva 3 y paga 2 del mismo producto}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+
+  /orders:
+    get:
+      tags: [orders]
+      summary: Pedidos de un usuario
+      parameters:
+        - in: query
+          name: user_id
+          required: true
+          schema: {type: integer, example: 7}
+      responses:
+        '200':
+          description: Pedidos, del mas reciente al mas antiguo
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: '#/components/schemas/Order'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+    post:
+      tags: [orders]
+      summary: Checkout - convierte el carrito en pedido
+      description: |
+        Valida en cadena: carrito no vacio, productos existentes, cantidades
+        validas y monto minimo. Si todo pasa, crea el pedido en `pending`,
+        vacia el carrito y publica el evento `order_created`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [user_id]
+              properties:
+                user_id: {type: integer, example: 7}
+                pricing: {type: string, default: REGULAR, example: VOLUME3X2}
+      responses:
+        '201':
+          description: Pedido creado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message: {type: string, example: Order created}
+                  order: {$ref: '#/components/schemas/Order'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+
+  /orders/{order_id}:
+    get:
+      tags: [orders]
+      summary: Detalle de un pedido
+      parameters:
+        - $ref: '#/components/parameters/OrderIdPath'
+      responses:
+        '200':
+          description: Pedido
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Order'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    patch:
+      tags: [orders]
+      summary: Cambia el estado del pedido
+      description: |
+        Transiciones validas: pending -pay-> paid, pending -cancel-> cancelled,
+        paid -ship-> shipped, paid -cancel-> cancelled, shipped -deliver-> delivered.
+        Cualquier otra combinacion responde 409.
+      parameters:
+        - $ref: '#/components/parameters/OrderIdPath'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [action]
+              properties:
+                action:
+                  type: string
+                  enum: [pay, ship, deliver, cancel]
+      responses:
+        '200':
+          description: Estado actualizado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message: {type: string, example: Order status updated}
+                  order: {$ref: '#/components/schemas/Order'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+
+components:
+  securitySchemes:
+    TokenAuth:
+      type: apiKey
+      in: header
+      name: Authorization
+
+  parameters:
+    UserIdPath:
+      in: path
+      name: user_id
+      required: true
+      schema: {type: integer, example: 7}
+    OrderIdPath:
+      in: path
+      name: order_id
+      required: true
+      schema: {type: integer, example: 1}
+    PricingQuery:
+      in: query
+      name: pricing
+      schema:
+        type: string
+        default: REGULAR
+        enum: [REGULAR, PERCENT10, VOLUME3X2, KIDS20]
+
+  schemas:
+    Error:
+      type: object
+      properties:
+        message: {type: string}
+
+    Product:
+      type: object
+      properties:
+        id: {type: integer, example: 1}
+        name: {type: string, example: T-Shirt}
+        category: {type: string, example: men}
+        price: {type: number, example: 20.99}
+
+    CartItemInput:
+      type: object
+      required: [user_id, product_id]
+      properties:
+        user_id: {type: integer, example: 7}
+        product_id: {type: integer, example: 1}
+        quantity: {type: integer, minimum: 1, maximum: 10, default: 1, example: 2}
+
+    CartLine:
+      type: object
+      properties:
+        product_id: {type: integer, example: 1}
+        name: {type: string, example: T-Shirt}
+        category: {type: string, example: men}
+        unit_price: {type: number, example: 20.99}
+        quantity: {type: integer, example: 2}
+        line_total: {type: number, example: 41.98}
+
+    Cart:
+      type: object
+      properties:
+        user_id: {type: integer, example: 7}
+        items:
+          type: array
+          items: {$ref: '#/components/schemas/CartLine'}
+        item_count: {type: integer, example: 2}
+        subtotal: {type: number, example: 41.98}
+
+    PriceBreakdown:
+      type: object
+      properties:
+        pricing: {type: string, example: VOLUME3X2}
+        subtotal: {type: number, example: 62.97}
+        discount: {type: number, example: 20.99}
+        total: {type: number, example: 41.98}
+
+    OrderLine:
+      type: object
+      description: Copia del producto al momento de la compra
+      properties:
+        product_id: {type: integer, example: 1}
+        name: {type: string, example: T-Shirt}
+        category: {type: string, example: men}
+        unit_price: {type: number, example: 20.99}
+        quantity: {type: integer, example: 3}
+
+    Order:
+      type: object
+      properties:
+        id: {type: integer, example: 1}
+        user_id: {type: integer, example: 7}
+        items:
+          type: array
+          items: {$ref: '#/components/schemas/OrderLine'}
+        pricing: {type: string, example: VOLUME3X2}
+        subtotal: {type: number, example: 62.97}
+        discount: {type: number, example: 20.99}
+        total: {type: number, example: 41.98}
+        status:
+          type: string
+          enum: [pending, paid, shipped, delivered, cancelled]
+          example: pending
+        created_at: {type: string, format: date-time, example: '2026-12-10T15:30:00'}
+
+  responses:
+    BadRequest:
+      description: Datos invalidos o regla de negocio incumplida
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+          example: {message: Cart is empty}
+    Unauthorized:
+      description: Token ausente o invalido
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+          example: {message: Unauthorized access token not found}
+    NotFound:
+      description: La entidad no existe
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+          example: {message: Product not found}
+    Conflict:
+      description: Transicion de estado no permitida
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+          example: {message: Cannot cancel an order in state shipped}
