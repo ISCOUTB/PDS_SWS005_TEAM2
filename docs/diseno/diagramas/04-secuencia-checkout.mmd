@@ -1,0 +1,36 @@
+sequenceDiagram
+    autonumber
+    actor U as Frontend
+    participant R as OrdersResource
+    participant A as @require_auth
+    participant O as OrderService
+    participant C as CartService
+    participant V as Cadena de validadores
+    participant P as PricingRegistry
+    participant F as EntityFactory
+    participant OR as OrderRepository
+    participant B as OrderEventBus
+    U->>R: POST /orders {user_id, pricing}
+    R->>A: valida token
+    A-->>R: ok
+    R->>O: checkout(user_id, pricing)
+    O->>C: get_lines(user_id)
+    C-->>O: lineas con precio actual
+    O->>V: validate(context)
+    Note over V: CartNotEmpty -> ProductsExist -><br/>ValidQuantities -> MinimumAmount
+    alt alguna regla falla
+        V-->>O: ValidationError / NotFoundError
+        O-->>R: excepcion
+        R-->>U: 400 o 404 {message}
+    else todas pasan
+        O->>P: get(pricing).calculate(lines)
+        P-->>O: PriceBreakdown
+        O->>F: create_order(...) estado pending
+        F-->>O: Order
+        O->>OR: add(asdict(order))
+        O->>C: clear(user_id)
+        O->>B: publish("order_created", order)
+        B-->>B: OrderLogger, FavoritesCleaner, NotificationMock
+        O-->>R: order
+        R-->>U: 201 {message, order}
+    end

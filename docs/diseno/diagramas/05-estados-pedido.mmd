@@ -1,0 +1,13 @@
+stateDiagram-v2
+    [*] --> pending : POST /orders
+    pending --> paid : pay
+    pending --> cancelled : cancel
+    paid --> shipped : ship
+    paid --> cancelled : cancel
+    shipped --> delivered : deliver
+    delivered --> [*]
+    cancelled --> [*]
+    note right of shipped
+        Cualquier accion que no aparezca
+        en una flecha responde 409 Conflict
+    end note

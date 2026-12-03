@@ -1,0 +1,22 @@
+sequenceDiagram
+    autonumber
+    actor U as Frontend
+    participant R as OrderResource
+    participant O as OrderService
+    participant S as OrderState
+    participant OR as OrderRepository
+    participant B as OrderEventBus
+    U->>R: PATCH /orders/12 {action: "ship"}
+    R->>O: change_status(12, "ship")
+    O->>OR: get_by_id(12)
+    OR-->>O: order (status paid)
+    O->>S: get_state("paid").apply("ship")
+    alt transicion permitida
+        S-->>O: ShippedState
+        O->>OR: update(order con status shipped)
+        O->>B: publish("order_status_changed", order)
+        R-->>U: 200 {message, order}
+    else transicion invalida
+        S-->>O: ConflictError
+        R-->>U: 409 {message}
+    end

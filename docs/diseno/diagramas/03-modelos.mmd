@@ -1,0 +1,60 @@
+classDiagram
+    direction LR
+    class BaseRepository {
+        +key: str
+        +get_all() list
+        +get_by_id(id) dict
+        +add(entity) dict
+        +remove_where(predicate) bool
+        #_before_add(entity)
+    }
+    class CartRepository {
+        key = "carts"
+        +get_by_user(user_id) list
+        +find_item(user_id, product_id) dict
+        +update_quantity(user_id, product_id, quantity)
+        +remove_item(user_id, product_id) bool
+        +clear_user(user_id)
+    }
+    class OrderRepository {
+        key = "orders"
+        +get_by_user(user_id) list
+        +update(order) dict
+    }
+    class CartItem {
+        <<dataclass>>
+        user_id: int
+        product_id: int
+        quantity: int
+    }
+    class OrderLine {
+        <<dataclass>>
+        product_id: int
+        name: str
+        category: str
+        unit_price: float
+        quantity: int
+    }
+    class Order {
+        <<dataclass>>
+        id: int
+        user_id: int
+        items: list~OrderLine~
+        pricing: str
+        subtotal: float
+        discount: float
+        total: float
+        status: str
+        created_at: str
+    }
+    class EntityFactory {
+        +create_cart_item(user_id, product_id, quantity) CartItem
+        +create_order(user_id, lines, breakdown, pricing, existing) Order
+    }
+    BaseRepository <|-- CartRepository
+    BaseRepository <|-- OrderRepository
+    Order *-- OrderLine
+    EntityFactory ..> CartItem : crea
+    EntityFactory ..> Order : crea
+    CartRepository ..> CartItem : guarda como dict
+    OrderRepository ..> Order : guarda como dict
