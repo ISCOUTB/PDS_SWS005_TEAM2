@@ -1,61 +1,32 @@
-from flask_restful import Resource, reqparse
-import json
 from flask import request
-from utils.database_connection import DatabaseConnection
 
-def is_valid_token(token):
-    return token == 'abcd1234'
+from authentication import AuthenticatedResource
 
-class ProductsResource(Resource):
-    def __init__(self):
-       
-        self.db = DatabaseConnection('db.json')
-        self.db.connect()
 
-        self.products = self.db.get_products()
-        self.parser = reqparse.RequestParser()
-        
+class ProductsResource(AuthenticatedResource):
+    """Los endpoints solo manejan HTTP: parsean el request, llaman al
+    service y devuelven la respuesta. Las reglas estan en el service y los
+    errores los convierte el handler global en json."""
+
+    def __init__(self, product_service):
+        self.product_service = product_service
+
     def get(self, product_id=None):
-        args = self.parser.parse_args()
-        token = request.headers.get('Authorization')
-        category_filter = request.args.get('category')
-      
-        if not token:
-            return { 'message': 'Unauthorized acces token not found'}, 401
-
-        if not is_valid_token(token):
-           return { 'message': 'Unauthorized invalid token'}, 401
-
-        if category_filter:
-            filtered_products = [p for p in self.products if p['category'].lower() == category_filter.lower()]
-            return filtered_products 
-        
+        # el id tiene prioridad sobre el filtro por categoria
         if product_id is not None:
-            product = next((p for p in self.products if p['id'] == product_id), None)
-            if product is not None:
-                return product
-            else:
-                return {'message': 'Product not found'}, 404
-              
-        return self.products
+            return self.product_service.get_by_id(product_id)
+
+        category_filter = request.args.get('category')
+        if category_filter:
+            return self.product_service.get_by_category(category_filter)
+
+        return self.product_service.get_all()
 
     def post(self):
-        token = request.headers.get('Authorization')
-        parser = reqparse.RequestParser()
-        parser.add_argument('name', type=str, required=True, help='Name of the product')
-        parser.add_argument('category', type=str, required=True, help='Category of the product')
-        parser.add_argument('price', type=float, required=True, help='Price of the product')
-
-        args = parser.parse_args()
-        new_product = {
-            'id': len(self.products) + 1,
-            'name': args['name'],
-            'category': args['category'],
-            'price': args['price']
-        }
-
-        self.products.append(new_product)
-        self.db.add_product(new_product)
-        return {'mensaje': 'Product added', 'product': new_product}, 201
-
-
+        data = request.get_json(silent=True) or {}
+        product = self.product_service.create(
+            data.get('name'),
+            data.get('category'),
+            data.get('price'),
+        )
+        return {'message': 'Product added', 'product': product}, 201
