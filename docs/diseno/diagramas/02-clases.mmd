@@ -1,0 +1,111 @@
+classDiagram
+    direction TB
+    class CartService {
+        -cart_repo: CartRepository
+        -product_repo: ProductRepository
+        -factory: EntityFactory
+        -pricing: PricingRegistry
+        +get_cart(user_id) dict
+        +add_item(user_id, product_id, quantity) dict
+        +remove_item(user_id, product_id)
+        +get_total(user_id, pricing_code) dict
+        +get_lines(user_id) list
+        +clear(user_id)
+    }
+    class OrderService {
+        -order_repo: OrderRepository
+        -cart_service: CartService
+        -validator: CheckoutValidator
+        -pricing: PricingRegistry
+        -event_bus: OrderEventBus
+        -factory: EntityFactory
+        +checkout(user_id, pricing_code) dict
+        +list_by_user(user_id) list
+        +get_by_id(order_id) dict
+        +change_status(order_id, action) dict
+    }
+    class PricingStrategy {
+        <<abstract>>
+        +code: str
+        +calculate(lines) PriceBreakdown
+    }
+    class RegularPricing
+    class PercentageDiscount {
+        -percent: float
+    }
+    class VolumeDiscount {
+        -buy: int
+        -pay: int
+    }
+    class CategoryDiscount {
+        -category: str
+        -percent: float
+    }
+    class PricingRegistry {
+        -_strategies: dict
+        +register(strategy)
+        +get(code) PricingStrategy
+        +codes() list
+    }
+    class CheckoutValidator {
+        <<abstract>>
+        -_next: CheckoutValidator
+        +set_next(validator) CheckoutValidator
+        +validate(context)
+        #_check(context)*
+    }
+    class CartNotEmpty
+    class ProductsExist
+    class ValidQuantities
+    class MinimumAmount
+    class OrderState {
+        <<abstract>>
+        +name: str
+        +transitions: dict
+        +apply(action) OrderState
+    }
+    class PendingState
+    class PaidState
+    class ShippedState
+    class DeliveredState
+    class CancelledState
+    class OrderEventBus {
+        -_observers: dict
+        +subscribe(event, observer)
+        +publish(event, order)
+    }
+    class OrderObserver {
+        <<interface>>
+        +update(event, order)
+    }
+    class OrderLogger
+    class FavoritesCleaner {
+        -favorite_repo: FavoriteRepository
+    }
+    class NotificationMock
+
+    OrderService --> CartService
+    OrderService --> CheckoutValidator
+    OrderService --> PricingRegistry
+    OrderService --> OrderState
+    OrderService --> OrderEventBus
+    CartService --> PricingRegistry
+    PricingRegistry o-- PricingStrategy
+    PricingStrategy <|-- RegularPricing
+    PricingStrategy <|-- PercentageDiscount
+    PricingStrategy <|-- VolumeDiscount
+    PricingStrategy <|-- CategoryDiscount
+    CheckoutValidator --> CheckoutValidator : _next
+    CheckoutValidator <|-- CartNotEmpty
+    CheckoutValidator <|-- ProductsExist
+    CheckoutValidator <|-- ValidQuantities
+    CheckoutValidator <|-- MinimumAmount
+    OrderState <|-- PendingState
+    OrderState <|-- PaidState
+    OrderState <|-- ShippedState
+    OrderState <|-- DeliveredState
+    OrderState <|-- CancelledState
+    OrderEventBus o-- OrderObserver
+    OrderObserver <|.. OrderLogger
+    OrderObserver <|.. FavoritesCleaner
+    OrderObserver <|.. NotificationMock

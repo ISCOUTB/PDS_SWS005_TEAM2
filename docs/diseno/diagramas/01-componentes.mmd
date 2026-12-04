@@ -1,0 +1,46 @@
+flowchart TB
+    FE["Frontend (Leisman)<br/>consume la API REST"]
+    subgraph API["API Flask - create_app()"]
+        direction TB
+        subgraph EP["endpoints/"]
+            AUTH["AuthenticationResource"]
+            PRODR["Products / Categories / Favorites<br/>Resources (existentes)"]
+            CARTR["CartResource<br/>CartItemsResource<br/>CartTotalResource"]:::nuevo
+            ORDR["OrdersResource<br/>OrderResource"]:::nuevo
+        end
+        subgraph SV["services/"]
+            PSV["Product / Category / Favorite<br/>Service (existentes)"]
+            CSV["CartService"]:::nuevo
+            OSV["OrderService"]:::nuevo
+        end
+        subgraph DOM["dominio del modulo (nuevo)"]
+            PRI["pricing/<br/>Strategy"]:::nuevo
+            CHK["checkout/<br/>Chain of Responsibility"]:::nuevo
+            STA["orders/states.py<br/>State"]:::nuevo
+            EVT["events/<br/>Observer"]:::nuevo
+        end
+        subgraph RP["repositories/ (BaseRepository)"]
+            PREP["ProductRepository"]
+            FREP["FavoriteRepository"]
+            CREP["CartRepository"]:::nuevo
+            OREP["OrderRepository"]:::nuevo
+        end
+        STORE[("JsonStore (Singleton)<br/>db.json")]
+    end
+    FE -- "HTTP + Authorization" --> EP
+    CARTR --> CSV
+    ORDR --> OSV
+    PRODR --> PSV
+    CSV --> PRI
+    OSV --> CSV
+    OSV --> CHK
+    OSV --> PRI
+    OSV --> STA
+    OSV --> EVT
+    EVT --> FREP
+    CSV --> CREP
+    CSV --> PREP
+    OSV --> OREP
+    PSV --> PREP
+    PREP & FREP & CREP & OREP --> STORE
+    classDef nuevo fill:#DFF0D8,stroke:#3C763D,color:#1b3d1b

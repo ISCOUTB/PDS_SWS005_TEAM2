@@ -1,0 +1,20 @@
+flowchart LR
+    subgraph FE["frontend/ (React + Vite)"]
+        direction TB
+        PG["pages/<br/>Login, Catalogo, Carrito,<br/>Checkout, MisPedidos"]
+        CMP["components/<br/>ProductCard, CartLine,<br/>OrderActions, PricingSelect"]
+        HK["hooks/<br/>useCart, useOrders, useProducts"]
+        CTX["context/<br/>AuthContext, CartContext<br/>(Provider)"]
+        API["api/<br/>client.js + cartApi, ordersApi...<br/>(Facade / Adapter)"]
+        PG --> CMP
+        PG --> HK
+        CMP --> HK
+        HK --> CTX
+        HK --> API
+        CTX --> API
+    end
+    API -- "fetch + Authorization<br/>JSON" --> BE["API Flask<br/>(CORS habilitado)"]
+    OA[["openapi.yaml<br/>contrato"]] -. "define" .-> API
+    OA -. "define" .-> BE
+    classDef nuevo fill:#DFF0D8,stroke:#3C763D,color:#1b3d1b
+    class PG,CMP,HK,CTX,API nuevo
