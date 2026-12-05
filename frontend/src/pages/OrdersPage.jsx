@@ -1,0 +1,61 @@
+import { useEffect } from "react";
+import { useAuth } from "../context/AuthContext";
+import { useOrders } from "../hooks/useOrders";
+import OrderActions from "../components/OrderActions";
+import ErrorMessage from "../components/ErrorMessage";
+
+export default function OrdersPage() {
+  const { token, userId } = useAuth();
+
+  const {
+    orders,
+    loading,
+    error,
+    loadOrders,
+    updateStatus,
+  } = useOrders(token, userId);
+
+  useEffect(() => {
+    if (userId) {
+      loadOrders();
+    }
+  }, [userId]);
+
+  async function handleAction(orderId, action) {
+    try {
+      await updateStatus(orderId, action);
+      await loadOrders();
+    } catch (err) {
+      alert(err.message || "No fue posible actualizar el pedido.");
+    }
+  }
+
+  return (
+    <main>
+      <h1>Mis pedidos</h1>
+
+      <ErrorMessage message={error} />
+
+      {loading && <p>Cargando pedidos...</p>}
+
+      {!userId && (
+        <p>No se ha podido identificar al usuario.</p>
+      )}
+
+      {orders.map((order) => (
+        <article key={order.id}>
+          <h2>Pedido #{order.id}</h2>
+
+          <p>Estado: {order.status}</p>
+          <p>Total: ${order.total}</p>
+          <p>Descuento: ${order.discount}</p>
+
+          <OrderActions
+            status={order.status}
+            onAction={(action) => handleAction(order.id, action)}
+          />
+        </article>
+      ))}
+    </main>
+  );
+}
