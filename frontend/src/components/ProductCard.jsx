@@ -1,13 +1,24 @@
+import "./ProductCard.css";
+
 export default function ProductCard({ product, onAdd }) {
   return (
-    <article>
-      <h3>{product.name}</h3>
+    <article className="product-card">
+      <div>
+        <h3>{product.name}</h3>
 
-      <p>Categoría: {product.category}</p>
+        <span className="product-category">
+          {product.category}
+        </span>
 
-      <p>Precio: ${product.price}</p>
+        <p className="product-price">
+          ${Number(product.price).toFixed(2)}
+        </p>
+      </div>
 
-      <button onClick={() => onAdd(product)}>
+      <button
+        className="product-add-button"
+        onClick={() => onAdd(product)}
+      >
         Agregar al carrito
       </button>
     </article>

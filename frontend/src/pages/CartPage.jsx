@@ -1,8 +1,10 @@
+
 import { useEffect } from "react";
 import { useCart } from "../hooks/useCart";
 import { useAuth } from "../context/AuthContext";
 import CartLine from "../components/CartLine";
 import ErrorMessage from "../components/ErrorMessage";
+import "./CartPage.css";
 
 export default function CartPage() {
   const { token, userId } = useAuth();
@@ -33,28 +35,39 @@ export default function CartPage() {
   }
 
   return (
-    <main>
-      <h1>Mi carrito</h1>
+    <main className="cart-page">
+      <header className="cart-header">
+        <h1>Mi carrito</h1>
+        <p>Revisa los productos que has seleccionado.</p>
+      </header>
 
       <ErrorMessage message={error} />
 
-      {loading && <p>Cargando carrito...</p>}
+      {loading && (
+        <p className="cart-loading">Cargando carrito...</p>
+      )}
 
       {!userId && (
-        <p>No se ha podido identificar al usuario.</p>
+        <p className="cart-no-user">
+          No se ha podido identificar al usuario.
+        </p>
       )}
 
-      {cart?.items?.length === 0 && (
-        <p>Tu carrito está vacío.</p>
+      {userId && !loading && cart?.items?.length === 0 && (
+        <p className="cart-empty">
+          Tu carrito está vacío.
+        </p>
       )}
 
-      {cart?.items?.map((item) => (
-        <CartLine
-          key={item.product_id}
-          item={item}
-          onRemove={handleRemove}
-        />
-      ))}
+      <section className="cart-items">
+        {cart?.items?.map((item) => (
+          <CartLine
+            key={item.product_id}
+            item={item}
+            onRemove={handleRemove}
+          />
+        ))}
+      </section>
     </main>
   );
 }
