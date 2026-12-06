@@ -163,5 +163,7 @@
             "name": "girls"
         }
     ],
-    "favorites": []
+    "favorites": [],
+    "carts": [],
+    "orders": []
 }
