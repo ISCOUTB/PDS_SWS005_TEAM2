@@ -32,3 +32,14 @@ class NotFoundError(ApiError):
 
     def __init__(self, message):
         super().__init__(message, 404)
+
+
+class ConflictError(ApiError):
+    """La peticion es valida pero choca con el estado actual del recurso.
+
+    Se usa para las transiciones de pedido no permitidas: el request esta
+    bien formado, pero el pedido ya no puede moverse de ese estado -> 409.
+    """
+
+    def __init__(self, message):
+        super().__init__(message, 409)
