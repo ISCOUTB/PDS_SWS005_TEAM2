@@ -64,8 +64,9 @@ class OrderService:
     def list_by_user(self, user_id):
         user_id = self._as_int(user_id, 'user_id')
         orders = self.order_repo.get_by_user(user_id)
-        # del mas reciente al mas antiguo
-        return sorted(orders, key=lambda o: o['created_at'], reverse=True)
+        # del mas reciente al mas antiguo. El id desempata cuando dos pedidos
+        # se crean en el mismo segundo (el timestamp guarda esa precision)
+        return sorted(orders, key=lambda o: (o['created_at'], o['id']), reverse=True)
 
     def get_by_id(self, order_id):
         order = self.order_repo.get_by_id(order_id)
