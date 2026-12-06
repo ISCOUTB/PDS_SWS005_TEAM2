@@ -1,10 +1,13 @@
+
+import "./PricingSelect.css";
+
 export default function PricingSelect({
   pricing,
   selectedPricing,
   onChange,
 }) {
   return (
-    <div>
+    <div className="pricing-select">
       <label htmlFor="pricing">Tipo de precio:</label>
 
       <select

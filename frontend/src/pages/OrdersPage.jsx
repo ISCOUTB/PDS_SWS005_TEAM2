@@ -1,8 +1,10 @@
+
 import { useEffect } from "react";
 import { useAuth } from "../context/AuthContext";
 import { useOrders } from "../hooks/useOrders";
 import OrderActions from "../components/OrderActions";
 import ErrorMessage from "../components/ErrorMessage";
+import "./OrdersPage.css";
 
 export default function OrdersPage() {
   const { token, userId } = useAuth();
@@ -31,31 +33,46 @@ export default function OrdersPage() {
   }
 
   return (
-    <main>
-      <h1>Mis pedidos</h1>
+    <main className="orders-page">
+      <header className="orders-header">
+        <h1>Mis pedidos</h1>
+        <p>Consulta el estado y los detalles de tus pedidos.</p>
+      </header>
 
       <ErrorMessage message={error} />
 
-      {loading && <p>Cargando pedidos...</p>}
-
-      {!userId && (
-        <p>No se ha podido identificar al usuario.</p>
+      {loading && (
+        <p className="orders-loading">Cargando pedidos...</p>
       )}
 
-      {orders.map((order) => (
-        <article key={order.id}>
-          <h2>Pedido #{order.id}</h2>
+      {!userId && (
+        <p className="orders-no-user">
+          No se ha podido identificar al usuario.
+        </p>
+      )}
 
-          <p>Estado: {order.status}</p>
-          <p>Total: ${order.total}</p>
-          <p>Descuento: ${order.discount}</p>
+      {userId && !loading && orders.length === 0 && (
+        <p className="orders-empty">
+          No tienes pedidos registrados.
+        </p>
+      )}
 
-          <OrderActions
-            status={order.status}
-            onAction={(action) => handleAction(order.id, action)}
-          />
-        </article>
-      ))}
+      <section className="orders-list">
+        {orders.map((order) => (
+          <article className="order-card" key={order.id}>
+            <h2>Pedido #{order.id}</h2>
+
+            <p>Estado: {order.status}</p>
+            <p className="order-total">Total: ${order.total}</p>
+            <p>Descuento: ${order.discount}</p>
+
+            <OrderActions
+              status={order.status}
+              onAction={(action) => handleAction(order.id, action)}
+            />
+          </article>
+        ))}
+      </section>
     </main>
   );
 }

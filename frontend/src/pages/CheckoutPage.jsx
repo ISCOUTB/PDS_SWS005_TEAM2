@@ -1,9 +1,11 @@
+
 import { useState } from "react";
 import { useAuth } from "../context/AuthContext";
 import { useCart } from "../hooks/useCart";
 import { useOrders } from "../hooks/useOrders";
 import PricingSelect from "../components/PricingSelect";
 import ErrorMessage from "../components/ErrorMessage";
+import "./CheckoutPage.css";
 
 export default function CheckoutPage() {
   const { token, userId } = useAuth();
@@ -32,26 +34,39 @@ export default function CheckoutPage() {
   }
 
   return (
-    <main>
-      <h1>Finalizar compra</h1>
+    <main className="checkout-page">
+      <header className="checkout-header">
+        <h1>Finalizar compra</h1>
+        <p>Selecciona la modalidad de precio para continuar.</p>
+      </header>
 
-      <ErrorMessage message={error} />
+      <section className="checkout-card">
+        <ErrorMessage message={error} />
+        <ErrorMessage message={message} />
 
-      <ErrorMessage message={message} />
+        <PricingSelect
+          pricing={pricing}
+          selectedPricing={selectedPricing}
+          onChange={setSelectedPricing}
+        />
 
-      <PricingSelect
-        pricing={pricing}
-        selectedPricing={selectedPricing}
-        onChange={setSelectedPricing}
-      />
+        <div className="checkout-actions">
+          <button
+            className="checkout-button checkout-button-secondary"
+            onClick={loadPricing}
+          >
+            Cargar modalidades de precio
+          </button>
 
-      <button onClick={loadPricing}>
-        Cargar modalidades de precio
-      </button>
-
-      <button onClick={handleCheckout} disabled={loading}>
-        {loading ? "Procesando..." : "Confirmar pedido"}
-      </button>
+          <button
+            className="checkout-button"
+            onClick={handleCheckout}
+            disabled={loading}
+          >
+            {loading ? "Procesando..." : "Confirmar pedido"}
+          </button>
+        </div>
+      </section>
     </main>
   );
 }
