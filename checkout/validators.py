@@ -11,6 +11,7 @@ error: las reglas mas baratas van primero.
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 
+from config import MAX_ITEMS_PER_PRODUCT
 from services.exceptions import NotFoundError, ValidationError
 
 
@@ -56,7 +57,7 @@ class ProductsExist(CheckoutValidator):
 
 
 class ValidQuantities(CheckoutValidator):
-    def __init__(self, max_per_product=10):
+    def __init__(self, max_per_product=MAX_ITEMS_PER_PRODUCT):
         super().__init__()
         self.max_per_product = max_per_product
 

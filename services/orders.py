@@ -96,6 +96,8 @@ class OrderService:
 
     @staticmethod
     def _as_int(value, field):
+        if isinstance(value, (bool, float)):
+            raise ValidationError(f'{field} must be an integer')
         try:
             return int(value)
         except (TypeError, ValueError):

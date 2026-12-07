@@ -9,6 +9,7 @@ que usan los endpoints (Facade), igual que el resto de services.
 
 from dataclasses import asdict
 
+from config import MAX_ITEMS_PER_PRODUCT
 from services.exceptions import NotFoundError, ValidationError
 
 
@@ -89,8 +90,10 @@ class CartService:
         product_id = self._as_int(product_id, 'product_id')
         quantity = self._as_int(quantity, 'quantity')
 
-        if quantity < 1 or quantity > 10:
-            raise ValidationError('Quantity must be between 1 and 10')
+        if quantity < 1 or quantity > MAX_ITEMS_PER_PRODUCT:
+            raise ValidationError(
+                f'Quantity must be between 1 and {MAX_ITEMS_PER_PRODUCT}'
+            )
 
         if self.product_repo.get_by_id(product_id) is None:
             raise NotFoundError('Product not found')
@@ -99,8 +102,10 @@ class CartService:
         if existing:
             # si ya estaba, se suma la cantidad, sin pasarse del maximo
             new_quantity = existing['quantity'] + quantity
-            if new_quantity > 10:
-                raise ValidationError('Quantity must be between 1 and 10')
+            if new_quantity > MAX_ITEMS_PER_PRODUCT:
+                raise ValidationError(
+                    f'Quantity must be between 1 and {MAX_ITEMS_PER_PRODUCT}'
+                )
             self.cart_repo.update_quantity(user_id, product_id, new_quantity)
         else:
             item = self.factory.create_cart_item(user_id, product_id, quantity)
@@ -128,6 +133,10 @@ class CartService:
 
     @staticmethod
     def _as_int(value, field):
+        # bool es subclase de int y los decimales se truncarian con int()
+        # (2.9 -> 2), asi que los rechazamos en vez de convertirlos en silencio
+        if isinstance(value, (bool, float)):
+            raise ValidationError(f'{field} must be an integer')
         try:
             return int(value)
         except (TypeError, ValueError):

@@ -5,7 +5,7 @@ from flask_restful import Api
 from authentication import AuthService, StaticTokenValidator
 from checkout.validators import (CartNotEmpty, MinimumAmount, ProductsExist,
                                  ValidQuantities)
-from config import DEBUG
+from config import DEBUG, MAX_ITEMS_PER_PRODUCT
 from endpoints.auth import AuthenticationResource
 from endpoints.cart import (CartItemsResource, CartResource, CartTotalResource,
                             PricingResource)
@@ -93,7 +93,7 @@ def create_app():
 
     checkout_chain = CartNotEmpty()
     checkout_chain.set_next(ProductsExist()) \
-                  .set_next(ValidQuantities(max_per_product=10)) \
+                  .set_next(ValidQuantities(max_per_product=MAX_ITEMS_PER_PRODUCT)) \
                   .set_next(MinimumAmount(10.0))
 
     event_bus = OrderEventBus()
