@@ -20,6 +20,10 @@ class OrderState(ABC):
     transitions = {}          # accion -> nombre del estado destino
 
     def apply(self, action):
+        # si action no es un string (p.ej. una lista) la comparacion contra el
+        # set ACTIONS revienta con TypeError; lo validamos antes
+        if not isinstance(action, str):
+            raise ValidationError('Action must be a string')
         if action not in ACTIONS:
             raise ValidationError(f'Unknown action: {action}')
         if action not in self.transitions:
@@ -60,5 +64,12 @@ _STATES = {
 
 
 def get_state(name):
-    """Devuelve la instancia compartida del estado por su nombre."""
-    return _STATES[name]
+    """Devuelve la instancia compartida del estado por su nombre.
+
+    Si el estado guardado no es ninguno de los conocidos, se responde un
+    error de negocio (409) en vez de reventar con KeyError y un 500.
+    """
+    state = _STATES.get(name)
+    if state is None:
+        raise ConflictError(f'Unknown order status: {name}')
+    return state
