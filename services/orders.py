@@ -7,6 +7,7 @@ vacia el carrito y publica el evento. El service no conoce a quien escucha
 ni las reglas concretas: todo se inyecta desde create_app.
 """
 
+import threading
 from dataclasses import asdict
 
 from checkout.validators import CheckoutContext
@@ -23,8 +24,15 @@ class OrderService:
         self.pricing = pricing
         self.event_bus = event_bus
         self.factory = factory
+        self._lock = threading.Lock()
 
     def checkout(self, user_id, pricing_code):
+        # el lock evita que dos checkouts simultaneos (doble clic) lean el
+        # mismo carrito y calculen el mismo id de pedido
+        with self._lock:
+            return self._do_checkout(user_id, pricing_code)
+
+    def _do_checkout(self, user_id, pricing_code):
         user_id = self._as_int(user_id, 'user_id')
 
         lines = self.cart_service.get_lines(user_id)
