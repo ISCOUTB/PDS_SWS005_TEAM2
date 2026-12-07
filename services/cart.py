@@ -20,37 +20,62 @@ class CartService:
         self.pricing = pricing
 
     def get_cart(self, user_id):
-        lines = self.get_lines(user_id)
-        item_count = sum(line['quantity'] for line in lines)
-        subtotal = round(sum(line['line_total'] for line in lines), 2)
+        # se listan todas las filas, incluidas las de productos que ya no
+        # existen, marcadas con available=False para que el frontend las
+        # muestre y permita quitarlas
+        items = []
+        for item in self.cart_repo.get_by_user(user_id):
+            product = self.product_repo.get_by_id(item['product_id'])
+            if product is None:
+                items.append(self._unavailable_line(item))
+            else:
+                items.append(self._line_for(item, product))
+        item_count = sum(line['quantity'] for line in items)
+        subtotal = round(sum(line['line_total'] for line in items
+                             if line['line_total'] is not None), 2)
         return {
             'user_id': user_id,
-            'items': lines,
+            'items': items,
             'item_count': item_count,
             'subtotal': subtotal,
         }
 
     def get_lines(self, user_id):
-        """Devuelve las lineas del carrito unidas al producto actual.
+        """Devuelve solo las lineas disponibles (producto existente).
 
-        Si un producto dejo de existir, la linea se omite: el checkout se
-        encarga de detectarlo con el validador ProductsExist.
+        El checkout se apoya en get_missing_product_ids para detectar las
+        que ya no existen y cortar con el validador ProductsExist.
         """
         lines = []
         for item in self.cart_repo.get_by_user(user_id):
             product = self.product_repo.get_by_id(item['product_id'])
             if product is None:
                 continue
-            quantity = item['quantity']
-            lines.append({
-                'product_id': product['id'],
-                'name': product['name'],
-                'category': product['category'],
-                'unit_price': product['price'],
-                'quantity': quantity,
-                'line_total': round(product['price'] * quantity, 2),
-            })
+            lines.append(self._line_for(item, product))
         return lines
+
+    def _line_for(self, item, product):
+        quantity = item['quantity']
+        return {
+            'product_id': product['id'],
+            'name': product['name'],
+            'category': product['category'],
+            'unit_price': product['price'],
+            'quantity': quantity,
+            'line_total': round(product['price'] * quantity, 2),
+            'available': True,
+        }
+
+    def _unavailable_line(self, item):
+        return {
+            'product_id': item['product_id'],
+            'name': None,
+            'category': None,
+            'unit_price': None,
+            'quantity': item['quantity'],
+            'line_total': None,
+            'available': False,
+        }
 
     def get_missing_product_ids(self, user_id):
         """Ids de productos que estan en el carrito pero ya no existen."""
