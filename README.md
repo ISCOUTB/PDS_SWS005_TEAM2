@@ -22,25 +22,19 @@ The following is a simple implementation of a REST API with poor coding practice
    source venv/bin/activate
    ```
 
-7. **Install Flask** by running:
+7. **Install the dependencies** with this command:
    ```
-   pip install Flask
-   ```
-
-8. **Install Flask-RESTful** with the following command:
-   ```
-   pip install flask_restful
+   pip install -r requirements.txt
    ```
 
-9. **Download Insomnia** from [Insomnia Website](https://insomnia.rest/download) or Postman
+8. **Download Insomnia** from [Insomnia Website](https://insomnia.rest/download) or Postman
 
+9. **Run** the Flask app with this command:
+   ```
+   python app.py
+   ```
 
-10. **Run** the Flask app with this command:
-    ```
-    python app.py
-    ```
-
-11. **Use Insomnia** or Postman to make requests to the URL provided by the Python app.
+10. **Use Insomnia** or Postman to make requests to the URL provided by the Python app.
 
 Certainly, here are the improved and corrected steps for your API endpoints:
 
