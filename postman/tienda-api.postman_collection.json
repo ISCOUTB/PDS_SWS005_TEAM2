@@ -1,0 +1,647 @@
+{
+  "info": {
+    "name": "PDS_SWS005 - Tienda API (carrito y pedidos)",
+    "description": "Colección para probar el módulo de carrito y pedidos (fase 1) y los endpoints del catálogo que se necesitan para armar el carrito.\n\nCÓMO USARLA:\n1. Ejecuta primero la carpeta '0 - Login'. El token se guarda solo en la variable {{token}}.\n2. Sigue el orden de las carpetas: 1 catálogo → 2 carrito → 3 pedidos → 4 errores.\n3. La variable {{user_id}} vale 7 por defecto; puedes cambiarla en la pestaña 'Variables' de la colección.\n\nCada request tiene en su descripción el estado y el body esperados.\n\nNota: el token se envía en el header Authorization SIN el prefijo 'Bearer'.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://127.0.0.1:5000" },
+    { "key": "token", "value": "" },
+    { "key": "user_id", "value": "7" }
+  ],
+  "item": [
+    {
+      "name": "0 - Login",
+      "item": [
+        {
+          "name": "Login (obtener token)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const data = pm.response.json();",
+                  "if (pm.response.code === 200 && data && data.token) {",
+                  "    pm.collectionVariables.set('token', data.token);",
+                  "    console.log('Token guardado:', data.token);",
+                  "} else {",
+                  "    console.log('Login falló con', pm.response.code);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"student\",\n  \"password\": \"desingp\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/auth",
+              "host": ["{{base_url}}"],
+              "path": ["auth"]
+            },
+            "description": "Esperado: **200** con `{\"token\": \"abcd12345\"}`.\n\nEste request guarda el token en la variable {{token}} para que los demás endpoints lo usen solos."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "1 - Catálogo (para armar el carrito)",
+      "item": [
+        {
+          "name": "Listar productos",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "{{token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/products",
+              "host": ["{{base_url}}"],
+              "path": ["products"]
+            },
+            "description": "Esperado: **200** con una lista de 24 productos. El primero es `{\"id\": 1, \"name\": \"T-Shirt\", \"category\": \"men\", \"price\": 20.99}`."
+          },
+          "response": []
+        },
+        {
+          "name": "Filtrar por categoría (men)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "{{token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/products?category=men",
+              "host": ["{{base_url}}"],
+              "path": ["products"],
+              "query": [
+                { "key": "category", "value": "men" }
+              ]
+            },
+            "description": "Esperado: **200** con solo los productos cuya `category` sea `men`."
+          },
+          "response": []
+        },
+        {
+          "name": "Ver un producto (id 1)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "{{token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/products/1",
+              "host": ["{{base_url}}"],
+              "path": ["products", "1"]
+            },
+            "description": "Esperado: **200** con `{\"id\": 1, \"name\": \"T-Shirt\", \"category\": \"men\", \"price\": 20.99}`."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "2 - Carrito",
+      "item": [
+        {
+          "name": "Agregar producto al carrito",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "{{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": {{user_id}},\n  \"product_id\": 1,\n  \"quantity\": 2\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/cart/items",
+              "host": ["{{base_url}}"],
+              "path": ["cart", "items"]
+            },
+            "description": "Esperado: **201** con `{\"message\": \"Product added to cart\", \"cart\": {...}}`.\n\nEl carrito queda con 1 línea: T-Shirt x2, `subtotal` 41.98 y `item_count` 2."
+          },
+          "response": []
+        },
+        {
+          "name": "Agregar el mismo producto (suma la cantidad)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "{{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": {{user_id}},\n  \"product_id\": 1,\n  \"quantity\": 1\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/cart/items",
+              "host": ["{{base_url}}"],
+              "path": ["cart", "items"]
+            },
+            "description": "Esperado: **201**. Como el producto ya estaba, la cantidad **se suma**: T-Shirt queda en x3 (no se duplica la línea)."
+          },
+          "response": []
+        },
+        {
+          "name": "Ver mi carrito",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "{{token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/cart/{{user_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["cart", "{{user_id}}"]
+            },
+            "description": "Esperado: **200** con `{\"user_id\": 7, \"items\": [...], \"item_count\": 3, \"subtotal\": 62.97}`.\n\nCada línea trae `product_id, name, category, unit_price, quantity, line_total`."
+          },
+          "response": []
+        },
+        {
+          "name": "Quitar un producto del carrito",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "{{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": {{user_id}},\n  \"product_id\": 1\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/cart/items",
+              "host": ["{{base_url}}"],
+              "path": ["cart", "items"]
+            },
+            "description": "Esperado: **200** con `{\"message\": \"Product removed from cart\", \"cart\": {...}}`.\n\nSi el producto no estaba en el carrito devuelve **404**."
+          },
+          "response": []
+        },
+        {
+          "name": "Total sin promoción (REGULAR)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "{{token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/cart/{{user_id}}/total",
+              "host": ["{{base_url}}"],
+              "path": ["cart", "{{user_id}}", "total"]
+            },
+            "description": "Esperado: **200** con `{\"pricing\": \"REGULAR\", \"subtotal\": 62.97, \"discount\": 0.0, \"total\": 62.97}` (si tienes T-Shirt x3 en el carrito)."
+          },
+          "response": []
+        },
+        {
+          "name": "Total con 3x2 (VOLUME3X2)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "{{token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/cart/{{user_id}}/total?pricing=VOLUME3X2",
+              "host": ["{{base_url}}"],
+              "path": ["cart", "{{user_id}}", "total"],
+              "query": [
+                { "key": "pricing", "value": "VOLUME3X2" }
+              ]
+            },
+            "description": "Esperado: **200** con `{\"pricing\": \"VOLUME3X2\", \"subtotal\": 62.97, \"discount\": 20.99, \"total\": 41.98}`.\n\nCon 3 unidades iguales, 1 sale gratis (3x2)."
+          },
+          "response": []
+        },
+        {
+          "name": "Total con 10% (PERCENT10)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "{{token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/cart/{{user_id}}/total?pricing=PERCENT10",
+              "host": ["{{base_url}}"],
+              "path": ["cart", "{{user_id}}", "total"],
+              "query": [
+                { "key": "pricing", "value": "PERCENT10" }
+              ]
+            },
+            "description": "Esperado: **200** con `discount` = 10% del subtotal y `total` = subtotal - descuento."
+          },
+          "response": []
+        },
+        {
+          "name": "Total con descuento kids (KIDS20)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "{{token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/cart/{{user_id}}/total?pricing=KIDS20",
+              "host": ["{{base_url}}"],
+              "path": ["cart", "{{user_id}}", "total"],
+              "query": [
+                { "key": "pricing", "value": "KIDS20" }
+              ]
+            },
+            "description": "Esperado: **200**. Aplica 20% solo a las líneas de categoría `kids`.\n\nPara verlo, agrega antes un producto kids (ej. Socks id 5, $7.99): descuento 1.6, total 6.39."
+          },
+          "response": []
+        },
+        {
+          "name": "Listar políticas de precio",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "{{token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/pricing",
+              "host": ["{{base_url}}"],
+              "path": ["pricing"]
+            },
+            "description": "Esperado: **200** con la lista:\n- `REGULAR` → Precio normal\n- `PERCENT10` → 10% de descuento en todo el carrito\n- `VOLUME3X2` → Lleva 3 y paga 2 del mismo producto\n- `KIDS20` → 20% de descuento en la categoria kids"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "3 - Pedidos",
+      "item": [
+        {
+          "name": "Checkout (crear pedido)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "{{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": {{user_id}},\n  \"pricing\": \"REGULAR\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/orders",
+              "host": ["{{base_url}}"],
+              "path": ["orders"]
+            },
+            "description": "Esperado: **201** con `{\"message\": \"Order created\", \"order\": {...}}`.\n\nEl pedido queda en `status: \"pending\"`, el carrito se **vacía** y los productos comprados salen de favoritos."
+          },
+          "response": []
+        },
+        {
+          "name": "Listar mis pedidos",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "{{token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/orders?user_id={{user_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["orders"],
+              "query": [
+                { "key": "user_id", "value": "{{user_id}}" }
+              ]
+            },
+            "description": "Esperado: **200** con la lista de pedidos del usuario, del más reciente al más antiguo."
+          },
+          "response": []
+        },
+        {
+          "name": "Ver un pedido por id",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "{{token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/orders/1",
+              "host": ["{{base_url}}"],
+              "path": ["orders", "1"]
+            },
+            "description": "Esperado: **200** con el pedido id 1 (cambia el 1 por el id que te devolvió el checkout si es otro)."
+          },
+          "response": []
+        },
+        {
+          "name": "Pagar (pay)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "{{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"pay\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/orders/1",
+              "host": ["{{base_url}}"],
+              "path": ["orders", "1"]
+            },
+            "description": "Esperado: **200** con el pedido en `status: \"paid\"`.\n\nTransición válida: pending → paid."
+          },
+          "response": []
+        },
+        {
+          "name": "Enviar (ship)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "{{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"ship\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/orders/1",
+              "host": ["{{base_url}}"],
+              "path": ["orders", "1"]
+            },
+            "description": "Esperado: **200** con `status: \"shipped\"`.\n\nTransición válida: paid → shipped."
+          },
+          "response": []
+        },
+        {
+          "name": "Entregar (deliver)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "{{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"deliver\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/orders/1",
+              "host": ["{{base_url}}"],
+              "path": ["orders", "1"]
+            },
+            "description": "Esperado: **200** con `status: \"delivered\"`.\n\nTransición válida: shipped → delivered. Es estado final."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "4 - Casos de error",
+      "item": [
+        {
+          "name": "Cantidad inválida (0)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "{{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": {{user_id}},\n  \"product_id\": 2,\n  \"quantity\": 0\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/cart/items",
+              "host": ["{{base_url}}"],
+              "path": ["cart", "items"]
+            },
+            "description": "Esperado: **400** con `{\"message\": \"Quantity must be between 1 and 10\"}`."
+          },
+          "response": []
+        },
+        {
+          "name": "Cantidad inválida (11)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "{{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": {{user_id}},\n  \"product_id\": 2,\n  \"quantity\": 11\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/cart/items",
+              "host": ["{{base_url}}"],
+              "path": ["cart", "items"]
+            },
+            "description": "Esperado: **400** con `{\"message\": \"Quantity must be between 1 and 10\"}`."
+          },
+          "response": []
+        },
+        {
+          "name": "Producto inexistente (9999)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "{{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": {{user_id}},\n  \"product_id\": 9999,\n  \"quantity\": 1\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/cart/items",
+              "host": ["{{base_url}}"],
+              "path": ["cart", "items"]
+            },
+            "description": "Esperado: **404** con `{\"message\": \"Product not found\"}`."
+          },
+          "response": []
+        },
+        {
+          "name": "Código de precio desconocido",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "{{token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/cart/{{user_id}}/total?pricing=NOPE",
+              "host": ["{{base_url}}"],
+              "path": ["cart", "{{user_id}}", "total"],
+              "query": [
+                { "key": "pricing", "value": "NOPE" }
+              ]
+            },
+            "description": "Esperado: **400** con `{\"message\": \"Unknown pricing code: NOPE\"}`."
+          },
+          "response": []
+        },
+        {
+          "name": "Checkout con carrito vacío",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "{{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": 99,\n  \"pricing\": \"REGULAR\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/orders",
+              "host": ["{{base_url}}"],
+              "path": ["orders"]
+            },
+            "description": "Esperado: **400** con `{\"message\": \"Cart is empty\"}`.\n\nUsa user_id 99, que no tiene carrito."
+          },
+          "response": []
+        },
+        {
+          "name": "Setup: agregar Gloves ($6.99, bajo el mínimo)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "{{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": 99,\n  \"product_id\": 16,\n  \"quantity\": 1\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/cart/items",
+              "host": ["{{base_url}}"],
+              "path": ["cart", "items"]
+            },
+            "description": "Setup para el siguiente request: agrega Gloves ($6.99) al user 99, que está por debajo del monto mínimo de compra ($10.00)."
+          },
+          "response": []
+        },
+        {
+          "name": "Checkout bajo monto mínimo",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "{{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": 99,\n  \"pricing\": \"REGULAR\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/orders",
+              "host": ["{{base_url}}"],
+              "path": ["orders"]
+            },
+            "description": "Esperado: **400** con `{\"message\": \"Minimum order amount is 10.0\"}`.\n\nEjecuta primero el request 'Setup: agregar Gloves'."
+          },
+          "response": []
+        },
+        {
+          "name": "Transición inválida (delivered → pay)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "{{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"pay\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/orders/1",
+              "host": ["{{base_url}}"],
+              "path": ["orders", "1"]
+            },
+            "description": "Esperado: **409** con `{\"message\": \"Cannot pay an order in state delivered\"}`.\n\nRequiere que el pedido 1 ya esté en `delivered` (folder 3)."
+          },
+          "response": []
+        },
+        {
+          "name": "Acción desconocida (fly)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "{{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"fly\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/orders/1",
+              "host": ["{{base_url}}"],
+              "path": ["orders", "1"]
+            },
+            "description": "Esperado: **400** con `{\"message\": \"Unknown action: fly\"}`."
+          },
+          "response": []
+        },
+        {
+          "name": "Pedido inexistente (999)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "{{token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/orders/999",
+              "host": ["{{base_url}}"],
+              "path": ["orders", "999"]
+            },
+            "description": "Esperado: **404** con `{\"message\": \"Order not found\"}`."
+          },
+          "response": []
+        },
+        {
+          "name": "Sin token (401)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/cart/{{user_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["cart", "{{user_id}}"]
+            },
+            "description": "Esperado: **401** con `{\"message\": \"Unauthorized access token not found\"}`.\n\nEste request NO envía el header Authorization."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

@@ -36,6 +36,7 @@ class JsonStore:
         self.file_path = DB_FILE
         self._data = self._load()
         self._initialized = True
+        self._write_lock = threading.Lock()
 
     def _load(self):
         try:
@@ -51,7 +52,12 @@ class JsonStore:
         return list(self._data.get(key, []))
 
     def set(self, key, value):
-        """Reemplaza la lista bajo `key` y guarda todo en el archivo."""
-        self._data[key] = value
-        with open(self.file_path, 'w', encoding='utf-8') as f:
-            json.dump(self._data, f, indent=4)
+        """Reemplaza la lista bajo `key` y guarda todo en el archivo.
+
+        El lock evita que dos escrituras simultaneas pisen el json: cada
+        una modifica _data y vuelca el archivo completo de forma atomica.
+        """
+        with self._write_lock:
+            self._data[key] = value
+            with open(self.file_path, 'w', encoding='utf-8') as f:
+                json.dump(self._data, f, indent=4)

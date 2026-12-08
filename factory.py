@@ -7,7 +7,10 @@ duplicados (21 y 23 repetidos). Ahora se usa max(id) + 1, que funciona aunque
 haya huecos en la lista.
 """
 
-from models import Category, Favorite, Product
+from dataclasses import asdict
+from datetime import datetime
+
+from models import Category, CartItem, Favorite, Order, Product
 
 
 class EntityFactory:
@@ -29,3 +32,26 @@ class EntityFactory:
     def create_favorite(self, user_id, product_id):
         # los favoritos no llevan id propio: la pareja user/product es su identidad
         return Favorite(user_id=user_id, product_id=product_id)
+
+    def create_cart_item(self, user_id, product_id, quantity):
+        # el carrito tampoco lleva id propio: user + product es su identidad
+        return CartItem(user_id=user_id, product_id=product_id, quantity=quantity)
+
+    def create_order(self, user_id, lines, breakdown, pricing, existing_orders):
+        """Crea un pedido nuevo en estado 'pending'.
+
+        El id usa el mismo max(id) + 1 de las demas entidades. La fecha se
+        asigna aca para no meter el reloj dentro del service, y las lineas
+        (dataclasses OrderLine) se convierten a dict para guardarlas en el json.
+        """
+        return Order(
+            id=self._next_id(existing_orders),
+            user_id=user_id,
+            items=[asdict(line) for line in lines],
+            pricing=pricing,
+            subtotal=breakdown.subtotal,
+            discount=breakdown.discount,
+            total=breakdown.total,
+            status='pending',
+            created_at=datetime.now().isoformat(timespec='seconds'),
+        )

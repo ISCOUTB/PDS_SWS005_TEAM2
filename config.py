@@ -20,3 +20,7 @@ AUTH_TOKEN = os.getenv('AUTH_TOKEN', 'abcd12345')
 
 # modo debug de flask
 DEBUG = os.getenv('FLASK_DEBUG', '1') == '1'
+
+# tope de unidades de un mismo producto en el carrito (se usa en el service
+# y en el validador de checkout para no repetir el numero en dos lados)
+MAX_ITEMS_PER_PRODUCT = 10
