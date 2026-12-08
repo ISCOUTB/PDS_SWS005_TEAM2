@@ -1,5 +1,8 @@
 # Pruebas del backend
 
+> La documentación de las pruebas del frontend está en
+> [`frontend/PRUEBAS.md`](../frontend/PRUEBAS.md).
+
 Documento de las pruebas unitarias y de integración del backend (Flask): qué
 se probó, el resultado esperado de cada prueba, la cobertura obtenida y los
 hallazgos encontrados con su corrección.
