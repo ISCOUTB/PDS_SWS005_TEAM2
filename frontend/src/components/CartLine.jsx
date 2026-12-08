@@ -1,20 +1,26 @@
 
+
 import "./CartLine.css";
 
 export default function CartLine({ item, onRemove }) {
   if (item.available === false) {
     return (
-      <article>
-        <h3>Producto no disponible</h3>
+      <article className="cart-line cart-line-unavailable">
+        <div>
+          <h3>Producto no disponible</h3>
 
-        <p>
-          Este producto ya no está en el catálogo. Elimínalo del carrito para
-          poder confirmar la compra.
-        </p>
+          <p>
+            Este producto ya no está en el catálogo. Elimínalo del carrito
+            para poder confirmar la compra.
+          </p>
 
-        <p>Cantidad: {item.quantity}</p>
+          <p>Cantidad: {item.quantity}</p>
+        </div>
 
-        <button onClick={() => onRemove(item)}>
+        <button
+          className="cart-remove-button"
+          onClick={() => onRemove(item)}
+        >
           Eliminar
         </button>
       </article>
@@ -46,3 +52,5 @@ export default function CartLine({ item, onRemove }) {
     </article>
   );
 }
+
+
