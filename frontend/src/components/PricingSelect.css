@@ -1,0 +1,38 @@
+
+.pricing-select {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pricing-select label {
+  color: #334155;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.pricing-select select {
+  width: 100%;
+  max-width: 420px;
+  padding: 12px 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  outline: none;
+  background: #ffffff;
+  color: #0f172a;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.pricing-select select:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+@media (max-width: 600px) {
+  .pricing-select select {
+    max-width: none;
+  }
+}
