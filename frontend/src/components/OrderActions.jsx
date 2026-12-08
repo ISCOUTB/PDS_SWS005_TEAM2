@@ -1,6 +1,8 @@
 const actionsByStatus = {
   pending: ["pay", "cancel"],
-  paid: ["ship"],
+  // mismas transiciones que el backend (orders/states.py): un pedido pagado
+  // todavia se puede cancelar mientras no se haya enviado
+  paid: ["ship", "cancel"],
   shipped: ["deliver"],
   delivered: [],
   cancelled: [],

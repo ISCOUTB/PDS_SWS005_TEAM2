@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../context/useAuth";
 import { useCart } from "../hooks/useCart";
 import { useOrders } from "../hooks/useOrders";
 import PricingSelect from "../components/PricingSelect";
@@ -11,11 +11,16 @@ export default function CheckoutPage() {
   const { createOrder, loading, error } = useOrders(token, userId);
 
   const [selectedPricing, setSelectedPricing] = useState("REGULAR");
-  const [message, setMessage] = useState("");
+  // el exito y el error van por separado: el exito no se pinta como alerta
+  const [success, setSuccess] = useState("");
+  const [localError, setLocalError] = useState("");
 
   async function handleCheckout() {
+    setSuccess("");
+    setLocalError("");
+
     if (!userId) {
-      setMessage("No se ha podido identificar al usuario.");
+      setLocalError("No se ha podido identificar al usuario.");
       return;
     }
 
@@ -25,9 +30,10 @@ export default function CheckoutPage() {
         pricing: selectedPricing,
       });
 
-      setMessage(result.message || "Pedido creado correctamente.");
-    } catch (err) {
-      setMessage(err.message || "No fue posible crear el pedido.");
+      setSuccess(result.message || "Pedido creado correctamente.");
+    } catch {
+      // useOrders ya guarda el mensaje en `error`; repetirlo aca lo
+      // mostraria dos veces
     }
   }
 
@@ -35,9 +41,9 @@ export default function CheckoutPage() {
     <main>
       <h1>Finalizar compra</h1>
 
-      <ErrorMessage message={error} />
+      <ErrorMessage message={localError || error} />
 
-      <ErrorMessage message={message} />
+      {success && <p role="status">{success}</p>}
 
       <PricingSelect
         pricing={pricing}

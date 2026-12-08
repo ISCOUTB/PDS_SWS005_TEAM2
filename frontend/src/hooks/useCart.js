@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import {
   getCart,
   addItem,
@@ -14,7 +14,7 @@ export function useCart(token, userId) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  async function loadCart() {
+  const loadCart = useCallback(async () => {
     setLoading(true);
     setError("");
 
@@ -26,7 +26,7 @@ export function useCart(token, userId) {
     } finally {
       setLoading(false);
     }
-  }
+  }, [token, userId]);
 
   async function addToCart(item) {
     const data = await addItem(item, token);

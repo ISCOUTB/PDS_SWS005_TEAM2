@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useCart } from "../hooks/useCart";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../context/useAuth";
 import CartLine from "../components/CartLine";
 import ErrorMessage from "../components/ErrorMessage";
 
@@ -19,7 +19,7 @@ export default function CartPage() {
     if (userId) {
       loadCart();
     }
-  }, [userId]);
+  }, [userId, loadCart]);
 
   async function handleRemove(item) {
     try {

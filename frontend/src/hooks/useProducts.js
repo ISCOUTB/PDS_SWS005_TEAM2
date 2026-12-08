@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { list, listByCategory } from "../api/productsApi";
 
 export function useProducts(token) {
@@ -6,7 +6,7 @@ export function useProducts(token) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  async function loadProducts(category = "") {
+  const loadProducts = useCallback(async (category = "") => {
     setLoading(true);
     setError("");
 
@@ -21,7 +21,7 @@ export function useProducts(token) {
     } finally {
       setLoading(false);
     }
-  }
+  }, [token]);
 
   return {
     products,
