@@ -6,4 +6,4 @@ class ProductRepository(BaseRepository):
 
     def get_by_category(self, category_name):
         name = category_name.lower()
-        return [p for p in self.get_all() if p.get('category', '').lower() == name]
+        return [p for p in self.get_all() if (p.get('category') or '').lower() == name]

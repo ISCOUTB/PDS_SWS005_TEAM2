@@ -13,7 +13,8 @@ from dataclasses import asdict
 from checkout.validators import CheckoutContext
 from models import OrderLine
 from orders.states import get_state
-from services.exceptions import NotFoundError, ValidationError
+from services.exceptions import NotFoundError
+from services.validation import parse_int
 
 
 class OrderService:
@@ -33,7 +34,7 @@ class OrderService:
             return self._do_checkout(user_id, pricing_code)
 
     def _do_checkout(self, user_id, pricing_code):
-        user_id = self._as_int(user_id, 'user_id')
+        user_id = parse_int(user_id, 'user_id')
 
         lines = self.cart_service.get_lines(user_id)
         missing = self.cart_service.get_missing_product_ids(user_id)
@@ -70,7 +71,7 @@ class OrderService:
         return asdict(order)
 
     def list_by_user(self, user_id):
-        user_id = self._as_int(user_id, 'user_id')
+        user_id = parse_int(user_id, 'user_id')
         orders = self.order_repo.get_by_user(user_id)
         # del mas reciente al mas antiguo. El id desempata cuando dos pedidos
         # se crean en el mismo segundo (el timestamp guarda esa precision)
@@ -93,12 +94,3 @@ class OrderService:
         self.order_repo.update(order)
         self.event_bus.publish('order_status_changed', order)
         return order
-
-    @staticmethod
-    def _as_int(value, field):
-        if isinstance(value, (bool, float)):
-            raise ValidationError(f'{field} must be an integer')
-        try:
-            return int(value)
-        except (TypeError, ValueError):
-            raise ValidationError(f'{field} must be an integer')

@@ -9,6 +9,7 @@ regla vive aca y compara nombre contra nombre, sin importar mayusculas.
 from dataclasses import asdict
 
 from services.exceptions import NotFoundError, ValidationError
+from services.validation import parse_text
 
 
 class CategoryService:
@@ -26,12 +27,7 @@ class CategoryService:
         return category
 
     def create(self, name):
-        if not name:
-            raise ValidationError('Category name is required')
-
-        name = name.strip()
-        if not name:
-            raise ValidationError('Category name is required')
+        name = parse_text(name, 'Category name')
 
         # aca se arregla el bug 5: comparaba 'men' in [{'name': 'men'}, ...]
         if any(c['name'].lower() == name.lower() for c in self.category_repo.get_all()):
@@ -41,8 +37,7 @@ class CategoryService:
         return self.category_repo.add(asdict(category))
 
     def delete(self, name):
-        if not name:
-            raise ValidationError('Category name is required')
+        name = parse_text(name, 'Category name')
 
         removed = self.category_repo.remove_by_name(name)
         if not removed:

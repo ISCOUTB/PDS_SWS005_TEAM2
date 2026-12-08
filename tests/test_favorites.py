@@ -40,3 +40,41 @@ def test_no_se_puede_agregar_favorito_de_producto_inexistente(client, auth_heade
     resp = client.post('/favorites', headers=auth_headers,
                        json={'user_id': 1, 'product_id': 9999})
     assert resp.status_code == 404
+
+
+@pytest.mark.parametrize('campo, valor', [
+    ('user_id', 1.9),
+    ('user_id', True),
+    ('product_id', 1.0),
+    ('product_id', False),
+    ('user_id', 'abc'),
+    ('product_id', None),
+])
+def test_h3_agregar_favorito_con_ids_no_enteros_da_400(client, auth_headers, campo, valor):
+    """Hallazgo H3: antes 1.9 se truncaba a 1 y True se tomaba como 1, y el
+    favorito se guardaba con otro id (201). Ahora responde 400 como el carrito."""
+    cuerpo = {'user_id': 1, 'product_id': 1, campo: valor}
+    resp = client.post('/favorites', headers=auth_headers, json=cuerpo)
+    assert resp.status_code == 400
+    assert resp.get_json()['message'] == f'{campo} must be an integer'
+    assert client.get('/favorites', headers=auth_headers).get_json() == []
+
+
+@pytest.mark.parametrize('cuerpo', [
+    {'user_id': 1.9, 'product_id': 1},
+    {'user_id': 1, 'product_id': True},
+])
+def test_h3_eliminar_favorito_con_ids_no_enteros_da_400(client, auth_headers, cuerpo):
+    client.post('/favorites', headers=auth_headers, json={'user_id': 1, 'product_id': 1})
+    resp = client.delete('/favorites', headers=auth_headers, json=cuerpo)
+    assert resp.status_code == 400
+    assert client.get('/favorites', headers=auth_headers).get_json() == [
+        {'user_id': 1, 'product_id': 1}
+    ]
+
+
+def test_agregar_favorito_acepta_ids_numericos_en_texto(client, auth_headers):
+    resp = client.post('/favorites', headers=auth_headers,
+                       json={'user_id': '1', 'product_id': '2'})
+    assert resp.status_code == 201
+    assert resp.get_json()['favorite'] == {'user_id': 1, 'product_id': 2}

@@ -7,7 +7,8 @@ service lo valida antes de guardar.
 
 from dataclasses import asdict
 
-from services.exceptions import NotFoundError, ValidationError
+from services.exceptions import NotFoundError
+from services.validation import parse_int
 
 
 class FavoriteService:
@@ -20,8 +21,8 @@ class FavoriteService:
         return self.favorite_repo.get_all()
 
     def create(self, user_id, product_id):
-        user_id = self._as_int(user_id, 'user_id')
-        product_id = self._as_int(product_id, 'product_id')
+        user_id = parse_int(user_id, 'user_id')
+        product_id = parse_int(product_id, 'product_id')
 
         if self.product_repo.get_by_id(product_id) is None:
             raise NotFoundError('Product not found')
@@ -30,13 +31,6 @@ class FavoriteService:
         return self.favorite_repo.add(asdict(favorite))
 
     def delete(self, user_id, product_id):
-        user_id = self._as_int(user_id, 'user_id')
-        product_id = self._as_int(product_id, 'product_id')
+        user_id = parse_int(user_id, 'user_id')
+        product_id = parse_int(product_id, 'product_id')
         self.favorite_repo.remove_by_user_and_product(user_id, product_id)
-
-    @staticmethod
-    def _as_int(value, field):
-        try:
-            return int(value)
-        except (TypeError, ValueError):
-            raise ValidationError(f'{field} must be an integer')
