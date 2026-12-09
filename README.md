@@ -47,6 +47,12 @@ Certainly, here are the improved and corrected steps for your API endpoints:
 
 Backend: `pytest`. Frontend: `cd frontend && npm test` (`npm run coverage` para la cobertura).
 
+GitHub Actions ejecuta ambas suites en cada pull request y en cada push a `main` (`.github/workflows/tests.yml`).
+
+# Despliegue
+
+Backend en Render y frontend en Vercel, en plan gratuito. Pasos y limitaciones en [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md).
+
 # Endpoints
 
 1. **Login**: Returns a fake token for authentication.
