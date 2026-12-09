@@ -1,6 +1,6 @@
 
 import { useEffect } from "react";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../context/useAuth";
 import { useOrders } from "../hooks/useOrders";
 import OrderActions from "../components/OrderActions";
 import ErrorMessage from "../components/ErrorMessage";
@@ -21,7 +21,7 @@ export default function OrdersPage() {
     if (userId) {
       loadOrders();
     }
-  }, [userId]);
+  }, [userId, loadOrders]);
 
   async function handleAction(orderId, action) {
     try {

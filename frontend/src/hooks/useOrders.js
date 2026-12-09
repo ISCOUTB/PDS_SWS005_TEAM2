@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import {
   checkout,
   listByUser,
@@ -28,7 +28,7 @@ export function useOrders(token, userId) {
     }
   }
 
-  async function loadOrders() {
+  const loadOrders = useCallback(async () => {
     setLoading(true);
     setError("");
 
@@ -40,7 +40,7 @@ export function useOrders(token, userId) {
     } finally {
       setLoading(false);
     }
-  }
+  }, [token, userId]);
 
   async function loadOrder(orderId) {
     setLoading(true);

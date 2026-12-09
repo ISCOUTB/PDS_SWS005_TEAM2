@@ -7,15 +7,28 @@ Autenticacion de la api: patrones Strategy y Decorator.
 - La validacion en los endpoints se hace con el decorador @require_auth y la
   clase AuthenticatedResource. Antes el mismo bloque de chequeo estaba
   copiado 8 veces y ademas a POST /products se le olvido pedir token.
+- El AuthService se arma una sola vez en create_app y queda en
+  `app.extensions['auth_service']`. Asi /auth y @require_auth usan la misma
+  instancia, y cambiar el validador en create_app cambia los dos.
 """
 
+import hmac
 from abc import ABC, abstractmethod
 from functools import wraps
 
-from flask import request
+from flask import current_app, request
 from flask_restful import Resource
 
 from config import AUTH_PASSWORD, AUTH_TOKEN, AUTH_USERNAME
+
+AUTH_SERVICE_KEY = 'auth_service'
+
+
+def _same_secret(given, expected):
+    """Compara secretos en tiempo constante (evita ataques de tiempo)."""
+    if not isinstance(given, str):
+        return False
+    return hmac.compare_digest(given.encode(), expected.encode())
 
 
 class TokenValidator(ABC):
@@ -29,7 +42,7 @@ class StaticTokenValidator(TokenValidator):
     para la actividad sirve."""
 
     def is_valid(self, token):
-        return token == AUTH_TOKEN
+        return _same_secret(token, AUTH_TOKEN)
 
 
 class AuthService:
@@ -39,16 +52,15 @@ class AuthService:
         self.validator = validator
 
     def authenticate(self, username, password):
-        if username == AUTH_USERNAME and password == AUTH_PASSWORD:
+        # se evaluan las dos comparaciones siempre, sin cortocircuito
+        user_ok = _same_secret(username, AUTH_USERNAME)
+        password_ok = _same_secret(password, AUTH_PASSWORD)
+        if user_ok and password_ok:
             return AUTH_TOKEN
         return None
 
     def token_is_valid(self, token):
         return self.validator.is_valid(token)
-
-
-# instancia compartida por la app (mas adelante se arma con la app factory)
-auth_service = AuthService(StaticTokenValidator())
 
 
 def require_auth(func):
@@ -59,6 +71,7 @@ def require_auth(func):
         token = request.headers.get('Authorization')
         if not token:
             return {'message': 'Unauthorized access token not found'}, 401
+        auth_service = current_app.extensions[AUTH_SERVICE_KEY]
         if not auth_service.token_is_valid(token):
             return {'message': 'Unauthorized invalid token'}, 401
         return func(*args, **kwargs)

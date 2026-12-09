@@ -1,11 +1,11 @@
-from flask import Flask, got_request_exception
+from flask import Flask, got_request_exception, request
 from flask_cors import CORS
 from flask_restful import Api
 
-from authentication import AuthService, StaticTokenValidator
+from authentication import AUTH_SERVICE_KEY, AuthService, StaticTokenValidator
 from checkout.validators import (CartNotEmpty, MinimumAmount, ProductsExist,
                                  ValidQuantities)
-from config import DEBUG, MAX_ITEMS_PER_PRODUCT
+from config import CORS_ORIGINS, DEBUG, MAX_ITEMS_PER_PRODUCT, MIN_ORDER_AMOUNT
 from endpoints.auth import AuthenticationResource
 from endpoints.cart import (CartItemsResource, CartResource, CartTotalResource,
                             PricingResource)
@@ -32,6 +32,8 @@ from services.orders import OrderService
 from services.products import ProductService
 from utils.json_store import JsonStore
 
+WRITE_METHODS = {'POST', 'PUT', 'PATCH', 'DELETE'}
+
 
 def create_app():
     """Arma la app inyectando las dependencias de cada recurso.
@@ -50,17 +52,21 @@ def create_app():
 
     # el frontend de Vite corre en otro puerto y llama la API desde el
     # navegador, asi que hay que permitir su origen y el header Authorization
-    CORS(app, origins='http://localhost:5173',
+    CORS(app, origins=CORS_ORIGINS,
          allow_headers=['Content-Type', 'Authorization'])
 
     store = JsonStore()  # singleton
+    _serialize_writes(app, store)
 
     product_repo = ProductRepository(store)
     category_repo = CategoryRepository(store)
     favorite_repo = FavoriteRepository(store)
     factory = EntityFactory()
 
+    # una sola instancia para /auth y para @require_auth
     auth_service = AuthService(StaticTokenValidator())
+    app.extensions[AUTH_SERVICE_KEY] = auth_service
+
     product_service = ProductService(product_repo, category_repo, factory)
     category_service = CategoryService(category_repo, factory)
     favorite_service = FavoriteService(favorite_repo, product_repo, factory)
@@ -94,7 +100,7 @@ def create_app():
     checkout_chain = CartNotEmpty()
     checkout_chain.set_next(ProductsExist()) \
                   .set_next(ValidQuantities(max_per_product=MAX_ITEMS_PER_PRODUCT)) \
-                  .set_next(MinimumAmount(10.0))
+                  .set_next(MinimumAmount(MIN_ORDER_AMOUNT))
 
     event_bus = OrderEventBus()
     event_bus.subscribe('order_created', OrderLogger(app.logger))
@@ -131,8 +137,30 @@ def create_app():
     return app
 
 
-app = create_app()
+def _serialize_writes(app, store):
+    """Atiende de a una las peticiones que modifican datos.
+
+    Los services hacen "leer -> decidir -> guardar" (calcular el siguiente
+    id, sumar cantidades, evitar duplicados). Con `app.run` cada peticion va
+    en su propio hilo, y sin este candado dos peticiones simultaneas leian
+    la misma lista y la ultima en guardar borraba lo de la otra. Para una
+    base de datos en un archivo json, un unico escritor a la vez es lo mas
+    simple y seguro. Las lecturas (GET) no esperan.
+    """
+
+    @app.before_request
+    def _acquire_write_lock():
+        if request.method in WRITE_METHODS:
+            store.write_lock.acquire()
+            request.environ['app.write_lock'] = True
+
+    @app.teardown_request
+    def _release_write_lock(exc):
+        if request.environ.pop('app.write_lock', False):
+            store.write_lock.release()
 
 
 if __name__ == '__main__':
-    app.run(debug=DEBUG)
+    # la app se arma aca y no al importar el modulo: importar app.py (como
+    # hacen los tests o `flask --app app run`) no debe leer db.json
+    create_app().run(debug=DEBUG)

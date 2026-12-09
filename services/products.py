@@ -9,6 +9,7 @@ tienen que enterarse de nada de eso: solo llaman al service (Facade).
 from dataclasses import asdict
 
 from services.exceptions import NotFoundError, ValidationError
+from services.validation import parse_price, parse_text
 
 
 class ProductService:
@@ -30,18 +31,9 @@ class ProductService:
         return self.product_repo.get_by_category(category_name)
 
     def create(self, name, category, price):
-        if not name:
-            raise ValidationError('Name is required')
-        if not category:
-            raise ValidationError('Category is required')
-
-        try:
-            price = float(price)
-        except (TypeError, ValueError):
-            raise ValidationError('Price must be a number')
-
-        if price <= 0:
-            raise ValidationError('Price must be greater than 0')
+        name = parse_text(name, 'Name')
+        category = parse_text(category, 'Category')
+        price = parse_price(price)
 
         if not self._category_exists(category):
             raise ValidationError('Category does not exist')

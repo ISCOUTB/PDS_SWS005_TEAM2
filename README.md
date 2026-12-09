@@ -38,6 +38,15 @@ The following is a simple implementation of a REST API with poor coding practice
 
 Certainly, here are the improved and corrected steps for your API endpoints:
 
+# Pruebas
+
+| Componente | Pruebas | Cobertura | Documentación |
+|---|---|---|---|
+| Backend | 280 | 99% de líneas | [tests/PRUEBAS.md](tests/PRUEBAS.md) |
+| Frontend | 111 | 100% de líneas, 84.87% de ramas | [frontend/PRUEBAS.md](frontend/PRUEBAS.md) |
+
+Backend: `pytest`. Frontend: `cd frontend && npm test` (`npm run coverage` para la cobertura).
+
 # Endpoints
 
 1. **Login**: Returns a fake token for authentication.

@@ -11,6 +11,7 @@ from dataclasses import asdict
 
 from config import MAX_ITEMS_PER_PRODUCT
 from services.exceptions import NotFoundError, ValidationError
+from services.validation import parse_int
 
 
 class CartService:
@@ -86,9 +87,9 @@ class CartService:
         ]
 
     def add_item(self, user_id, product_id, quantity=1):
-        user_id = self._as_int(user_id, 'user_id')
-        product_id = self._as_int(product_id, 'product_id')
-        quantity = self._as_int(quantity, 'quantity')
+        user_id = parse_int(user_id, 'user_id')
+        product_id = parse_int(product_id, 'product_id')
+        quantity = parse_int(quantity, 'quantity')
 
         if quantity < 1 or quantity > MAX_ITEMS_PER_PRODUCT:
             raise ValidationError(
@@ -114,8 +115,8 @@ class CartService:
         return self.get_cart(user_id)
 
     def remove_item(self, user_id, product_id):
-        user_id = self._as_int(user_id, 'user_id')
-        product_id = self._as_int(product_id, 'product_id')
+        user_id = parse_int(user_id, 'user_id')
+        product_id = parse_int(product_id, 'product_id')
 
         if self.cart_repo.find_item(user_id, product_id) is None:
             raise NotFoundError('Product not in cart')
@@ -130,14 +131,3 @@ class CartService:
 
     def clear(self, user_id):
         self.cart_repo.clear_user(user_id)
-
-    @staticmethod
-    def _as_int(value, field):
-        # bool es subclase de int y los decimales se truncarian con int()
-        # (2.9 -> 2), asi que los rechazamos en vez de convertirlos en silencio
-        if isinstance(value, (bool, float)):
-            raise ValidationError(f'{field} must be an integer')
-        try:
-            return int(value)
-        except (TypeError, ValueError):
-            raise ValidationError(f'{field} must be an integer')
