@@ -3,3 +3,4 @@ Flask-RESTful
 Flask-Cors
 pytest
 pytest-cov
+gunicorn

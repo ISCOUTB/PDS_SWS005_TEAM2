@@ -1,0 +1,18 @@
+# Render Blueprint for the Flask backend (free plan).
+# The JSON file database lives in memory inside a single process, so the
+# service must run exactly one gunicorn worker (threads are fine: writes are
+# serialized by the app's write lock).
+services:
+  - type: web
+    name: tienda-api
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn "app:create_app()" --workers 1 --threads 4 --bind 0.0.0.0:$PORT
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      - key: FLASK_DEBUG
+        value: "0"
+      - key: CORS_ORIGINS
+        sync: false
