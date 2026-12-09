@@ -318,13 +318,23 @@ components:
 
     CartLine:
       type: object
+      description: >
+        Linea del carrito unida al producto actual. Si el producto fue eliminado
+        del catalogo, la linea se devuelve igual con available=false y con name,
+        category, unit_price y line_total en null, para que el cliente la muestre
+        y permita quitarla. El checkout responde 404 mientras existan lineas
+        asi, y el subtotal del carrito no las cuenta.
       properties:
         product_id: {type: integer, example: 1}
-        name: {type: string, example: T-Shirt}
-        category: {type: string, example: men}
-        unit_price: {type: number, example: 20.99}
+        name: {type: string, nullable: true, example: T-Shirt}
+        category: {type: string, nullable: true, example: men}
+        unit_price: {type: number, nullable: true, example: 20.99}
         quantity: {type: integer, example: 2}
-        line_total: {type: number, example: 41.98}
+        line_total: {type: number, nullable: true, example: 41.98}
+        available:
+          type: boolean
+          example: true
+          description: false cuando el producto ya no existe en el catalogo
 
     Cart:
       type: object

@@ -45,7 +45,7 @@ describe("rutas privadas y sesion", () => {
     (ruta) => {
       installFakeBackend();
       renderApp(ruta);
-      expect(screen.getByRole("heading", { name: "Iniciar sesión" })).toBeInTheDocument();
+      expect(screen.getByRole("heading", { name: "Tienda Online" })).toBeInTheDocument();
       expect(window.location.pathname).toBe("/login");
     }
   );
@@ -63,7 +63,7 @@ describe("rutas privadas y sesion", () => {
     startSession({ userId: 1 });
     renderApp("/");
     await userEvent.click(screen.getByRole("button", { name: "Cerrar sesión" }));
-    expect(await screen.findByRole("heading", { name: "Iniciar sesión" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Tienda Online" })).toBeInTheDocument();
     expect(sessionStorage.getItem("token")).toBeNull();
   });
 });
@@ -299,7 +299,7 @@ describe("OrdersPage", () => {
     const backend = installFakeBackend(CON_PEDIDO);
     startSession({ userId: 1 });
     renderApp("/orders");
-    for (const [accion, estado] of [["pay", "paid"], ["ship", "shipped"], ["deliver", "delivered"]]) {
+    for (const [accion, estado] of [["Pagar", "paid"], ["Enviar", "shipped"], ["Entregar", "delivered"]]) {
       await userEvent.click(await screen.findByRole("button", { name: accion }));
       expect(await screen.findByText(`Estado: ${estado}`)).toBeInTheDocument();
     }
@@ -311,9 +311,9 @@ describe("OrdersPage", () => {
     const backend = installFakeBackend(CON_PEDIDO);
     startSession({ userId: 1 });
     renderApp("/orders");
-    await userEvent.click(await screen.findByRole("button", { name: "pay" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Pagar" }));
     expect(await screen.findByText("Estado: paid")).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "cancel" }));
+    await userEvent.click(screen.getByRole("button", { name: "Cancelar" }));
     expect(await screen.findByText("Estado: cancelled")).toBeInTheDocument();
     expect(backend.state.orders[0].status).toBe("cancelled");
   });
@@ -322,7 +322,7 @@ describe("OrdersPage", () => {
     installFakeBackend(CON_PEDIDO);
     startSession({ userId: 1 });
     renderApp("/orders");
-    await userEvent.click(await screen.findByRole("button", { name: "cancel" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Cancelar" }));
     expect(await screen.findByText("Estado: cancelled")).toBeInTheDocument();
   });
 
@@ -331,7 +331,7 @@ describe("OrdersPage", () => {
     startSession({ userId: 1 });
     const alertSpy = vi.spyOn(window, "alert").mockImplementation(() => {});
     renderApp("/orders");
-    const boton = await screen.findByRole("button", { name: "pay" });
+    const boton = await screen.findByRole("button", { name: "Pagar" });
     backend.state.orders[0].status = "cancelled"; // lo cancelaron desde otra pestana
     await userEvent.click(boton);
     await waitFor(() =>

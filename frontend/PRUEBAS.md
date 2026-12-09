@@ -12,9 +12,9 @@ hallazgos encontrados. Las pruebas del backend están documentadas en
 | Archivos de prueba | 7 |
 | Casos ejecutados | **111** |
 | Resultado | **111 pasan**, 0 fallan, 0 `it.fails` |
-| Cobertura de líneas (`src/`) | **100%** (201/201) |
+| Cobertura de líneas (`src/`) | **100%** (202/202) |
 | Cobertura de funciones | **100%** (68/68) |
-| Cobertura de ramas | **83.17%** (89/107) |
+| Cobertura de ramas | **84.87%** (101/119) |
 | Cobertura antes de este trabajo | 0%; no había framework de pruebas |
 | Hallazgos abiertos | 0 |
 | Hallazgos corregidos | 7 (F1 a F7) |
@@ -95,10 +95,10 @@ cuatro métricas.
 
 | Archivo | Líneas | Ramas | Sin cubrir y por qué |
 |---|---|---|---|
-| `pages/CatalogPage.jsx` | 100% | 75% | Mensaje por defecto del alert de error. |
-| `pages/OrdersPage.jsx` | 100% | 62.5% | Rama de `useEffect` sin `userId` y el `alert` con mensaje por defecto. |
+| `pages/CatalogPage.jsx` | 100% | 87.5% | Mensaje por defecto del alert de error. |
+| `pages/OrdersPage.jsx` | 100% | 75% | Rama de `useEffect` sin `userId` y el `alert` con mensaje por defecto. |
 | `pages/CheckoutPage.jsx` | 100% | 90% | Mensaje de éxito por defecto (`\|\| "Pedido creado correctamente."`) cuando el backend no envía texto. |
-| `pages/CartPage.jsx` | 100% | 90% | Mensaje por defecto del alert. |
+| `pages/CartPage.jsx` | 100% | 91.7% | Mensaje por defecto del alert. |
 | `pages/LoginPage.jsx` | 100% | 83% | Mensaje por defecto del error. |
 | `hooks/useOrders.js` | 100% | 61% | Mensajes por defecto y la variante `data.order ?? data`. |
 | `hooks/useCart.js` | 100% | 75% | Mensajes por defecto y la variante `data.cart ?? data`. |
@@ -144,17 +144,17 @@ Las ramas sin cubrir son casi todas valores por defecto defensivos (`??` y
 
 | Componente | Prueba | Resultado esperado |
 |---|---|---|
-| ProductCard | muestra nombre, categoría y precio | "T-Shirt", "Categoría: men", "Precio: $20.99" |
+| ProductCard | muestra nombre, categoría y precio | "T-Shirt", "men", "$20.99" |
 | | llama a onAdd con el producto | `onAdd(producto)` |
 | CartLine | muestra los datos de la línea | cantidad, precio unitario y total de la línea |
 | | llama a onRemove con la línea | `onRemove(línea)` |
 | | una línea no disponible se puede eliminar | `onRemove(línea no disponible)` |
-| | **F6**: una línea no disponible lo indica y no muestra montos vacíos | heading "Producto no disponible", texto "id 999, cantidad 2"; sin "$", categoría ni precios |
+| | **F6**: una línea no disponible lo indica y no muestra montos vacíos | heading "Producto no disponible", textos "ya no está en el catálogo" y "Cantidad: 2"; sin "$", categoría ni precios |
 | | una línea sin el campo `available` se muestra normal | heading con el nombre del producto (compatibilidad con respuestas sin ese campo) |
 | ErrorMessage | no renderiza nada sin mensaje | contenedor vacío |
 | | muestra el mensaje como alerta | `role="alert"` con el texto |
-| OrderActions | (×2) pending ofrece pay y cancel; shipped ofrece deliver | botones exactos |
-| | **F4**: paid ofrece ship y cancel, como permite el backend | botones exactos `["ship", "cancel"]` |
+| OrderActions | (×2) pending ofrece Pagar y Cancelar; shipped ofrece Entregar | botones exactos |
+| | **F4**: paid ofrece ship y cancel, como permite el backend | botones exactos `["Enviar", "Cancelar"]` |
 | | (×3) delivered, cancelled y un estado desconocido no ofrecen acciones | sin botones; "No hay acciones disponibles…" |
 | | llama a onAction con la acción elegida | `onAction("cancel")` |
 | PricingSelect | lista las opciones y marca la seleccionada | descripciones visibles y valor PERCENT10 |
@@ -212,7 +212,7 @@ Las ramas sin cubrir son casi todas valores por defecto defensivos (`??` y
 
 | Grupo | Prueba | Resultado esperado |
 |---|---|---|
-| Rutas y sesión | (×4) sin sesión, `/`, `/cart`, `/checkout` y `/orders` redirigen al login | heading "Iniciar sesión" y ruta `/login` |
+| Rutas y sesión | (×4) sin sesión, `/`, `/cart`, `/checkout` y `/orders` redirigen al login | heading "Tienda Online" y ruta `/login` |
 | | con sesión muestra el menú y el catálogo | enlace "Carrito" y producto "T-Shirt" |
 | | cerrar sesión limpia la sesión y vuelve al login | sin token y en la pantalla de login |
 | Login | credenciales correctas: guarda el token y navega | token y `user_id` (`DEFAULT_USER_ID`) en sessionStorage; POST `/auth` con las credenciales |
@@ -235,8 +235,8 @@ Las ramas sin cubrir son casi todas valores por defecto defensivos (`??` y
 | | **F5**: un error del backend se muestra una sola vez | alerta "Cart is empty" una sola vez y sin mensaje de estado |
 | | **F5**: un nuevo intento borra el mensaje de éxito anterior | después del éxito, el 2.º intento (carrito vacío) muestra la alerta y quita el estado |
 | Pedidos | lista los pedidos con estado, total y descuento | "Pedido #1", "Estado: pending", "Total: $41.98" |
-| | recorre pay → ship → deliver desde los botones | estados paid, shipped y delivered; sin acciones al final |
-| | **F4**: cancelar un pedido pagado desde los botones | pay → "Estado: paid" → cancel → "Estado: cancelled"; el backend queda en cancelled |
+| | recorre Pagar → Enviar → Entregar desde los botones | estados paid, shipped y delivered; sin acciones al final |
+| | **F4**: cancelar un pedido pagado desde los botones | Pagar → "Estado: paid" → Cancelar → "Estado: cancelled"; el backend queda en cancelled |
 | | cancelar un pedido pendiente | "Estado: cancelled" |
 | | transición ya no válida: muestra el 409 | alert "Cannot pay an order in state cancelled" |
 | Flujo completo | **F1**: tras iniciar sesión el carrito identifica al usuario por defecto | con solo el token en sesión, no aparece el aviso y se ve el carrito del usuario 7 |
@@ -290,7 +290,7 @@ No quedan hallazgos abiertos. Resumen:
 | **Ajuste realizado** | • Se agregaron `'/cart'` y `'/orders'` a `server.proxy`.<br>• `client.js` usa `const BASE_URL = import.meta.env.VITE_API_URL \|\| ""`. Sin `.env`, las rutas son relativas y pasan por el proxy. Con `VITE_API_URL` (copiando `.env.example` a `.env`), se llama directo al Flask, como dice el diseño; el backend ya permite CORS desde `http://localhost:5173`.<br>• El bloque `test` de `vite.config.js` fija `VITE_API_URL: ""` para que un `.env` local no cambie el resultado de las pruebas. |
 | **Pruebas que lo cubren** | config: "F3: incluye /cart y /orders…" y "F3: cubre todas las rutas que llaman los módulos de api/"; client: "F3: con VITE_API_URL llama directo a esa URL". Con el código anterior fallan las 3. |
 | **Prueba de humo** | Con el Flask real (sobre una copia de `db.json`) y `vite` corriendo, a través de `http://localhost:5173`: `POST /cart/items` (201), `GET /cart/7`, `POST /orders` con PERCENT10 (201) y `GET /orders?user_id=7` (200, `application/json`). Todas las respuestas llegaron del Flask en JSON. |
-| **Nota** | Si se usa `VITE_API_URL`, el frontend debe abrirse en `http://localhost:5173`, que es el único origen que permite el CORS del backend (`app.py:53`). Desde `http://127.0.0.1:5173` el navegador bloquearía las llamadas. Con el proxy no aplica esta restricción. |
+| **Nota** | Si se usa `VITE_API_URL`, el frontend debe abrirse desde un origen que permita el CORS del backend. Por defecto son `http://localhost:5173` y `http://127.0.0.1:5173` (`CORS_ORIGINS` en `config.py`, ver CS7 en `../tests/PRUEBAS.md`). Con el proxy no aplica esta restricción. |
 
 ### F4. No se ofrecía cancelar un pedido pagado. **Corregido**
 
@@ -318,7 +318,7 @@ No quedan hallazgos abiertos. Resumen:
 |---|---|
 | **Dónde** | `src/components/CartLine.jsx` |
 | **Síntoma** | Cuando el producto ya no existe, el backend envía `available: false` con nombre, categoría y precios en `null`. La línea se pintaba sin título y con "Precio unitario: $" y "Total de la línea: $" vacíos. |
-| **Ajuste realizado** | Si `item.available === false`, se muestra el título "Producto no disponible", el texto "Este producto ya no está en el catálogo (id N, cantidad M)." y el botón Eliminar, sin montos. Se compara contra `false` explícito, así una línea sin el campo `available` se sigue mostrando normal. |
+| **Ajuste realizado** | Si `item.available === false`, se muestra el título "Producto no disponible", un texto que indica que ya no está en el catálogo, la cantidad y el botón Eliminar, sin montos. Al fusionar `main` (sección 8) se adoptó el texto y el diseño del equipo para esta vista. Se compara contra `false` explícito, así una línea sin el campo `available` se sigue mostrando normal. |
 | **Pruebas que lo cubren** | CartLine: "F6: una línea no disponible lo indica y no muestra montos vacíos" (con el código anterior falla), "una línea no disponible se puede eliminar" y "una línea sin el campo available se muestra normal". |
 
 ### F7. Lint con errores. **Corregido**
@@ -344,3 +344,27 @@ No quedan hallazgos abiertos. Resumen:
    detecta.
 6. Marcar el hallazgo como **Corregido** y anotar el ajuste realizado, igual
    que en `../tests/PRUEBAS.md`.
+
+## 8. Actualización con `main` (diseño visual)
+
+Al fusionar `origin/main` en `feature/testing` llegaron el diseño visual del
+equipo (PR #7: un `.css` por página y componente) y su versión de la línea no
+disponible del carrito (PR #5).
+
+**Conflictos resueltos:**
+
+| Archivo | Resolución |
+|---|---|
+| `src/pages/LoginPage.jsx` | Se conserva `useAuth` desde `context/useAuth` (F7) y se agrega el `import "./LoginPage.css"` del diseño. |
+| `src/pages/CheckoutPage.jsx` | Se conserva la estructura del diseño (`checkout-card`) con los mensajes separados de F5: `<ErrorMessage message={localError \|\| error} />` y el éxito en `<p role="status">`. La versión de `main` partía del código anterior a F5: pintaba el éxito con `<ErrorMessage>` y repetía el error, así que tomarla tal cual habría reabierto F5. |
+| `src/components/CartLine.jsx` | Se adopta la versión de `main` (diseño y texto del equipo). Cumple lo mismo que F6: título, cantidad, botón Eliminar y sin montos. |
+
+**Pruebas ajustadas al nuevo marcado** (14 casos; solo cambian los textos que se buscan, no lo que se verifica):
+
+- Los botones de `OrderActions` muestran etiquetas en español: Pagar, Cancelar, Enviar y Entregar. La acción que se envía al backend sigue siendo `pay`, `cancel`, `ship` y `deliver`.
+- El título del login es "Tienda Online".
+- `ProductCard` muestra la categoría sola ("men") y el precio con dos decimales ("$20.99").
+- La línea no disponible ya no muestra el id del producto: se verifica el texto "ya no está en el catálogo" y la cantidad.
+
+**Resultado:** 111 pruebas pasan, lint sin errores, build correcto y
+cobertura de 100% en líneas y 84.87% en ramas.

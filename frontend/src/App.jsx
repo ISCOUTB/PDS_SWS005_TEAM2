@@ -1,3 +1,4 @@
+
 import {
   BrowserRouter,
   Routes,
@@ -14,6 +15,8 @@ import CartPage from "./pages/CartPage";
 import CheckoutPage from "./pages/CheckoutPage";
 import OrdersPage from "./pages/OrdersPage";
 
+import "./App.css";
+
 function PrivateRoute({ children }) {
   const { isAuthenticated } = useAuth();
 
@@ -26,14 +29,25 @@ function MainLayout() {
   const { logout } = useAuth();
 
   return (
-    <>
-      <nav>
-        <NavLink to="/">Catálogo</NavLink>{" | "}
-        <NavLink to="/cart">Carrito</NavLink>{" | "}
-        <NavLink to="/checkout">Finalizar compra</NavLink>{" | "}
-        <NavLink to="/orders">Mis pedidos</NavLink>{" | "}
+    <div className="app-layout">
+      <nav className="app-navbar">
+        <div className="app-brand">
+          Tienda Online
+        </div>
 
-        <button onClick={logout}>Cerrar sesión</button>
+        <div className="app-nav-links">
+          <NavLink to="/">Catálogo</NavLink>
+          <NavLink to="/cart">Carrito</NavLink>
+          <NavLink to="/checkout">Finalizar compra</NavLink>
+          <NavLink to="/orders">Mis pedidos</NavLink>
+        </div>
+
+        <button
+          className="app-logout-button"
+          onClick={logout}
+        >
+          Cerrar sesión
+        </button>
       </nav>
 
       <Routes>
@@ -42,7 +56,7 @@ function MainLayout() {
         <Route path="/checkout" element={<CheckoutPage />} />
         <Route path="/orders" element={<OrdersPage />} />
       </Routes>
-    </>
+    </div>
   );
 }
 

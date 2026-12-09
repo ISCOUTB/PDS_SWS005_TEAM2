@@ -43,7 +43,7 @@ Certainly, here are the improved and corrected steps for your API endpoints:
 | Componente | Pruebas | Cobertura | Documentación |
 |---|---|---|---|
 | Backend | 280 | 99% de líneas | [tests/PRUEBAS.md](tests/PRUEBAS.md) |
-| Frontend | 111 | 100% de líneas, 83.17% de ramas | [frontend/PRUEBAS.md](frontend/PRUEBAS.md) |
+| Frontend | 111 | 100% de líneas, 84.87% de ramas | [frontend/PRUEBAS.md](frontend/PRUEBAS.md) |
 
 Backend: `pytest`. Frontend: `cd frontend && npm test` (`npm run coverage` para la cobertura).
 

@@ -1,17 +1,26 @@
+
+
+import "./CartLine.css";
+
 export default function CartLine({ item, onRemove }) {
-  // el backend marca available=false cuando el producto ya no existe en el
-  // catalogo: no hay nombre ni precios, solo se ofrece quitarlo
   if (item.available === false) {
     return (
-      <article>
-        <h3>Producto no disponible</h3>
+      <article className="cart-line cart-line-unavailable">
+        <div>
+          <h3>Producto no disponible</h3>
 
-        <p>
-          Este producto ya no está en el catálogo
-          (id {item.product_id}, cantidad {item.quantity}).
-        </p>
+          <p>
+            Este producto ya no está en el catálogo. Elimínalo del carrito
+            para poder confirmar la compra.
+          </p>
 
-        <button onClick={() => onRemove(item)}>
+          <p>Cantidad: {item.quantity}</p>
+        </div>
+
+        <button
+          className="cart-remove-button"
+          onClick={() => onRemove(item)}
+        >
           Eliminar
         </button>
       </article>
@@ -19,20 +28,29 @@ export default function CartLine({ item, onRemove }) {
   }
 
   return (
-    <article>
-      <h3>{item.name}</h3>
+    <article className="cart-line">
+      <div>
+        <h3>{item.name}</h3>
 
-      <p>Categoría: {item.category}</p>
+        <p>Categoría: {item.category}</p>
 
-      <p>Cantidad: {item.quantity}</p>
+        <p>Cantidad: {item.quantity}</p>
 
-      <p>Precio unitario: ${item.unit_price}</p>
+        <p>Precio unitario: ${item.unit_price}</p>
 
-      <p>Total de la línea: ${item.line_total}</p>
+        <p className="cart-line-total">
+          Total de la línea: ${item.line_total}
+        </p>
+      </div>
 
-      <button onClick={() => onRemove(item)}>
+      <button
+        className="cart-remove-button"
+        onClick={() => onRemove(item)}
+      >
         Eliminar
       </button>
     </article>
   );
 }
+
+

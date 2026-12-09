@@ -29,8 +29,8 @@ describe("ProductCard", () => {
   it("muestra nombre, categoria y precio", () => {
     render(<ProductCard product={PRODUCTO} onAdd={() => {}} />);
     expect(screen.getByRole("heading", { name: "T-Shirt" })).toBeInTheDocument();
-    expect(screen.getByText("Categoría: men")).toBeInTheDocument();
-    expect(screen.getByText("Precio: $20.99")).toBeInTheDocument();
+    expect(screen.getByText("men")).toBeInTheDocument();
+    expect(screen.getByText("$20.99")).toBeInTheDocument();
   });
 
   it("llama a onAdd con el producto al hacer clic en agregar", async () => {
@@ -68,7 +68,8 @@ describe("CartLine", () => {
   it("F6: una linea no disponible lo indica y no muestra montos vacios", () => {
     render(<CartLine item={LINEA_NO_DISPONIBLE} onRemove={() => {}} />);
     expect(screen.getByRole("heading", { name: "Producto no disponible" })).toBeInTheDocument();
-    expect(screen.getByText(/id 999, cantidad 2/)).toBeInTheDocument();
+    expect(screen.getByText(/ya no está en el catálogo/)).toBeInTheDocument();
+    expect(screen.getByText("Cantidad: 2")).toBeInTheDocument();
     expect(screen.queryByText(/\$/)).not.toBeInTheDocument();
     expect(screen.queryByText(/Categoría|Precio unitario|Total de la línea/)).not.toBeInTheDocument();
   });
@@ -95,8 +96,8 @@ describe("ErrorMessage", () => {
 
 describe("OrderActions", () => {
   it.each([
-    ["pending", ["pay", "cancel"]],
-    ["shipped", ["deliver"]],
+    ["pending", ["Pagar", "Cancelar"]],
+    ["shipped", ["Entregar"]],
   ])("en estado %s ofrece %j", (status, acciones) => {
     render(<OrderActions status={status} onAction={() => {}} />);
     const botones = screen.getAllByRole("button").map((b) => b.textContent);
@@ -108,7 +109,7 @@ describe("OrderActions", () => {
   it("F4: en estado paid ofrece ship y cancel, como permite el backend", () => {
     render(<OrderActions status="paid" onAction={() => {}} />);
     const botones = screen.getAllByRole("button").map((b) => b.textContent);
-    expect(botones).toEqual(["ship", "cancel"]);
+    expect(botones).toEqual(["Enviar", "Cancelar"]);
   });
 
   it.each(["delivered", "cancelled", "desconocido"])(
@@ -123,7 +124,7 @@ describe("OrderActions", () => {
   it("llama a onAction con la accion elegida", async () => {
     const onAction = vi.fn();
     render(<OrderActions status="pending" onAction={onAction} />);
-    await userEvent.click(screen.getByRole("button", { name: "cancel" }));
+    await userEvent.click(screen.getByRole("button", { name: "Cancelar" }));
     expect(onAction).toHaveBeenCalledWith("cancel");
   });
 });
