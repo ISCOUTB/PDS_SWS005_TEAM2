@@ -1,8 +1,7 @@
 # Guion del video — Proyecto de software, fase 2
 
 **Módulo:** Carrito y Pedidos de la Tienda API
-**Duración objetivo:** 13 minutos (ajustable: cada bloque indica qué recortar si hay que acortar)
-**Integrantes y rol en el video**
+**Duración objetivo:** 6 minutos 30 segundos (rango pedido: 5 a 7 minutos)
 
 | Integrante | Rol en el proyecto | Bloques que presenta |
 |---|---|---|
@@ -11,167 +10,107 @@
 | Leisman Santiago | Frontend | 4, 6 |
 | Julio César Torres | Testing y calidad | 5A |
 
-> Los textos entre comillas son la narración sugerida. No hay que leerlos literalmente: sirven para no olvidar ninguna idea. Cada bloque indica qué se ve en pantalla.
+> Los textos entre comillas son la narración sugerida; no hay que leerlos literalmente. A ritmo normal se dicen unas 140 palabras por minuto: si un bloque se pasa de tiempo, recortar narración, no acelerar.
 
 ## Resumen de bloques
 
 | # | Bloque | Presenta | Tiempo | Acumulado |
 |---|---|---|---|---|
-| 1 | Introducción | Luis | 1:00 | 1:00 |
-| 2 | Contexto y arquitectura | Luis | 1:30 | 2:30 |
-| 3 | Patrones de diseño del backend | Santiago | 3:30 | 6:00 |
-| 4 | Patrones del frontend | Leisman | 1:15 | 7:15 |
-| 5 | Mejoras al código y por qué | Julio y Luis | 2:30 | 9:45 |
-| 6 | Demostración en vivo | Leisman | 2:30 | 12:15 |
-| 7 | Cierre y aprendizajes | Luis (con todos) | 0:45 | 13:00 |
+| 1 | Introducción | Luis | 0:30 | 0:30 |
+| 2 | Arquitectura del módulo | Luis | 0:45 | 1:15 |
+| 3 | Patrones de diseño del backend | Santiago | 2:00 | 3:15 |
+| 4 | Patrones del frontend | Leisman | 0:30 | 3:45 |
+| 5 | Mejoras al código y por qué | Julio y Luis | 1:15 | 5:00 |
+| 6 | Demostración en vivo | Leisman | 1:15 | 6:15 |
+| 7 | Cierre | Luis | 0:15 | 6:30 |
+
+**Si hay que llegar a 5 minutos:** quitar el bloque 4 (el espejo del State se ve igual en la demo) y acortar la demo a los pasos 1, 3 y 5.
 
 ---
 
-## Bloque 1 — Introducción (Luis, 1:00)
+## Bloque 1 — Introducción (Luis, 0:30)
 
-**En pantalla:** diapositiva de portada (nombre del curso, equipo, módulo) → foto o cámara de los integrantes → página del repositorio en GitHub.
+**En pantalla:** diapositiva de portada (curso, equipo, módulo).
 
-> "Hola, somos el equipo 2 del curso de Patrones de Diseño de Software: Santiago, Leisman, Julio y Luis. En la fase anterior refactorizamos la API de una tienda en línea aplicando patrones de diseño. En esta fase le agregamos un módulo nuevo: **carrito de compras y pedidos**."
-
-> "La tienda permitía ver productos y marcar favoritos, pero no se podía comprar. Nuestro módulo agrega el flujo completo: agregar productos al carrito, calcular el total con promociones, confirmar el pedido y seguirlo por sus estados hasta la entrega."
-
-> "En este video les mostramos qué patrones elegimos y por qué, qué mejoras le hicimos al código y una demostración del sistema desplegado."
-
-**Si hay que recortar:** quitar la foto del equipo.
+> "Hola, somos el equipo 2: Santiago, Leisman, Julio y Luis. Nuestra tienda en línea permitía ver productos y marcar favoritos, pero no comprar. En esta fase agregamos el módulo de **carrito y pedidos**: agregar productos, calcular el total con promociones, confirmar el pedido y seguirlo hasta la entrega. Les mostramos los patrones que usamos, las mejoras al código y una demo."
 
 ---
 
-## Bloque 2 — Contexto y arquitectura (Luis, 1:30)
+## Bloque 2 — Arquitectura del módulo (Luis, 0:45)
 
-**En pantalla:** `docs/diseno/diagramas/01-componentes.png` → tabla de objetivos de diseño (DISENO.md §2).
+**En pantalla:** `docs/diseno/diagramas/01-componentes.png`.
 
-> "La API ya tenía una arquitectura por capas: los **endpoints** solo traducen HTTP, los **services** tienen las reglas de negocio, los **repositories** acceden a los datos y `JsonStore` es la base de datos sobre un archivo JSON."
+> "El módulo respeta la arquitectura por capas que ya tenía la API: endpoints, services, repositories y `JsonStore` sobre un archivo JSON. Agrega `CartService`, `OrderService` y cuatro paquetes: `pricing`, `checkout`, `orders` y `events`, conectados en `create_app()` con inyección de dependencias."
 
-> "El módulo nuevo respeta esas mismas capas. Agrega `CartService` y `OrderService`, sus repositorios, y cuatro paquetes nuevos: `pricing`, `checkout`, `orders` y `events`. Todo se conecta en un solo lugar, `create_app()`, con inyección de dependencias."
-
-> "Partimos de un objetivo de diseño concreto, que es el del resultado de aprendizaje: que el módulo sea **reutilizable y fácil de extender**. Por ejemplo: agregar una promoción nueva, o una regla de validación nueva, sin modificar el código que ya funciona."
-
-> "También reutilizamos los patrones que ya existían en la API: Singleton en `JsonStore`, Repository con Template Method, Factory Method para crear entidades, Facade en los services y Decorator para la autenticación. No los repetimos: los extendimos."
-
-**Material:** diagrama de componentes; opcional, la estructura de carpetas en el editor.
+> "Nuestro objetivo de diseño fue la **extensibilidad**: poder agregar una promoción, una validación o una reacción nueva sin modificar el código que ya funciona. Y reutilizamos los patrones existentes, como Singleton, Repository y Factory Method, en lugar de repetirlos."
 
 ---
 
-## Bloque 3 — Patrones de diseño del backend (Santiago, 3:30)
+## Bloque 3 — Patrones de diseño del backend (Santiago, 2:00)
 
-Para cada patrón: el problema, por qué este patrón y no otra solución, y el código. Unos 50 segundos por patrón.
+Unos 30 segundos por patrón: problema, por qué este patrón, código.
 
-**En pantalla:** `02-clases.png` al inicio; luego el código de cada patrón en el editor.
+**En pantalla:** el archivo de cada patrón en el editor (zoom al 150%).
 
-### 3.1 Strategy — políticas de precio
+**Strategy** — `pricing/strategies.py`
+> "El total depende de la promoción: regular, 10%, 3x2 o 20% en productos de niños. En vez de un `if/elif` que había que modificar con cada promoción, cada una es una clase con su `calculate()`, y un registro las busca por código. Una promoción nueva es una clase nueva; el service no cambia."
 
-**En pantalla:** `pricing/strategies.py` (clase `PricingStrategy` y las concretas) y `pricing/registry.py`.
+**Chain of Responsibility** — `checkout/validators.py` y el armado en `app.py`
+> "Antes de crear un pedido validamos que el carrito no esté vacío, que los productos existan, que las cantidades sean válidas y que se alcance el monto mínimo. Cada regla es un eslabón; la cadena se arma en `create_app()` y se detiene en el primer error. Agregar o reordenar reglas no toca el service."
 
-> "El total del carrito depende de la promoción: precio regular, 10% de descuento, 3x2 por volumen o 20% en productos de niños. La solución fácil era un `if/elif` en el service, pero cada promoción nueva nos obligaba a modificar y volver a probar el service."
+**State** — `docs/diseno/diagramas/05-estados-pedido.png` y `orders/states.py`
+> "El pedido pasa por pendiente, pagado, enviado, entregado o cancelado, y no todas las transiciones son válidas: un pedido enviado no se puede cancelar. Cada estado es una clase que sabe qué acciones acepta; si no es válida, responde 409. La regla vive en un solo lugar."
 
-> "Usamos **Strategy**: cada promoción es una clase que implementa `calculate()`, y un registro las encuentra por su código. Agregar una promoción es crear una clase y registrarla; el service no cambia. Además, el endpoint `/pricing` le entrega al frontend la lista de promociones, así que el frontend tampoco cambia."
-
-### 3.2 Chain of Responsibility — validación del checkout
-
-**En pantalla:** `checkout/validators.py` y el armado de la cadena en `app.py`.
-
-> "Antes de crear un pedido hay que validar varias cosas: que el carrito no esté vacío, que los productos existan, que las cantidades sean válidas y que se alcance el monto mínimo de compra."
-
-> "Con **Chain of Responsibility** cada regla es un eslabón independiente. La cadena se arma en `create_app()`: `CartNotEmpty`, luego `ProductsExist`, luego `ValidQuantities` y por último `MinimumAmount`. Las reglas más baratas van primero, y la cadena se detiene en el primer error. Agregar o reordenar una regla no toca el service."
-
-### 3.3 State — ciclo de vida del pedido
-
-**En pantalla:** `05-estados-pedido.png` y `orders/states.py`.
-
-> "Un pedido pasa por estados: pendiente, pagado, enviado, entregado o cancelado. No todas las transiciones son válidas: por ejemplo, no se puede cancelar un pedido ya enviado."
-
-> "Con **State** cada estado es una clase que sabe qué acciones acepta. Si la transición no es válida, responde 409 Conflict. Así la regla vive en un solo lugar y no regada en `if` por todo el código."
-
-### 3.4 Observer — reacciones al pedido
-
-**En pantalla:** `events/order_events.py` (`OrderLogger`, `FavoritesCleaner`, `NotificationMock`).
-
-> "Cuando se crea un pedido pasan cosas secundarias: se registra en el log, se quitan de favoritos los productos comprados y se envía una notificación."
-
-> "Con **Observer** el checkout solo publica el evento 'pedido creado', y cada observador reacciona por su cuenta. Agregar una reacción nueva no modifica el checkout. Y si un observador falla, la compra no se pierde."
-
-> "Un dato interesante: en la reflexión de la fase anterior escribimos que no usábamos Observer ni Chain of Responsibility porque no había eventos ni validaciones largas. Este módulo introdujo justamente esas dos condiciones, y por eso ahora sí se justificaban."
-
-**Si hay que recortar:** quitar el dato de la reflexión anterior.
+**Observer** — `events/order_events.py`
+> "Al crear un pedido se registra en el log, se quitan de favoritos los productos comprados y se envía una notificación. El checkout solo publica el evento y cada observador reacciona por su cuenta. Si uno falla, la compra no se pierde."
 
 ---
 
-## Bloque 4 — Patrones del frontend (Leisman, 1:15)
+## Bloque 4 — Patrones del frontend (Leisman, 0:30)
 
-**En pantalla:** `07-frontend.png` → `frontend/src/api/client.js` → `frontend/src/domain/orderStates.js`.
+**En pantalla:** `frontend/src/api/client.js` → `frontend/src/domain/orderStates.js`.
 
-> "El frontend está hecho en React con Vite y también aplica patrones."
-
-> "Un **Facade** en `api/client.js`: es el único lugar que hace `fetch`. Los componentes nunca conocen el token ni las URLs; si la API cambia, se ajusta solo esa capa."
-
-> "**Custom hooks** y **Container/Presentational**: `useCart`, `useOrders` y `useProducts` manejan la carga y los errores, las páginas orquestan y los componentes solo muestran datos."
-
-> "Y un **espejo del State del backend**: `orderStates.js` tiene la misma tabla de transiciones, así la pantalla de pedidos solo muestra los botones válidos para cada estado."
+> "El frontend en React también aplica patrones: un **Facade** en `client.js`, el único lugar que habla con la API; **custom hooks** que separan la lógica de la vista; y un **espejo del State** del backend, para que cada pedido muestre solo los botones válidos."
 
 ---
 
-## Bloque 5 — Mejoras al código y por qué (2:30)
+## Bloque 5 — Mejoras al código y por qué (1:15)
 
-### 5A — Pruebas y calidad (Julio, 1:30)
+### 5A — Pruebas y calidad (Julio, 0:45)
 
-**En pantalla:** resumen de `tests/PRUEBAS.md` y `frontend/PRUEBAS.md` → terminal con `pytest` y `npm test` en verde → `Informe Consolidado de Pruebas_ Backend y Frontend.pdf`.
+**En pantalla:** terminal con `pytest` y `npm test` en verde → informe consolidado de pruebas (PDF).
 
-> "Para asegurar que el módulo funciona, escribimos **280 pruebas en el backend, con 99% de cobertura**, y **111 en el frontend**. Hay pruebas unitarias de cada patrón y pruebas de integración del flujo completo: login, carrito, total, checkout, pagar, enviar y entregar."
+> "Escribimos **280 pruebas en el backend, con 99% de cobertura, y 111 en el frontend**, unitarias y de integración. Las pruebas encontraron errores reales que corregimos: descuentos que quedaban un centavo abajo por usar `float`, que pasamos a `Decimal`; escrituras simultáneas que podían pisarse en el JSON, que resolvimos con un candado; y el modo debug encendido por defecto, un riesgo de seguridad. En total corregimos 9 code smells y 10 hallazgos, cada uno con su prueba."
 
-> "Las pruebas encontraron problemas reales, que corregimos. Algunos ejemplos:"
-> - "**Montos con `Decimal`**: los descuentos podían quedar un centavo por debajo por el error de redondeo de los `float`. Pasamos los cálculos a `Decimal` con redondeo comercial."
-> - "**Concurrencia**: dos peticiones simultáneas podían pisarse al escribir el JSON. Agregamos un candado para que las escrituras vayan de a una."
-> - "**Seguridad**: el modo debug venía encendido por defecto, lo que permitía ejecutar código desde el navegador. Ahora está apagado."
-> - "En el frontend, después del login la app no conocía el usuario, y 'Agregar al carrito' no enviaba el `user_id`. Las dos cosas quedaron corregidas y con pruebas."
+### 5B — Revisión, CI y despliegue (Luis, 0:30)
 
-> "En total corregimos 9 code smells en el backend, 3 hallazgos de pruebas en el backend y 7 en el frontend. Cada uno está documentado con su prueba."
+**En pantalla:** PR #4 con "Request changes" → pestaña **Actions** en verde.
 
-### 5B — Revisión de código, CI y despliegue (Luis, 1:00)
-
-**En pantalla:** PR #4 en GitHub con la revisión "Request changes" → pestaña **Actions** con el workflow en verde → `docs/DESPLIEGUE.md`.
-
-> "Trabajamos con ramas y pull requests revisados por otro integrante. Por ejemplo, en la revisión del backend encontramos que la app no arrancaba en una instalación nueva porque faltaba una dependencia, y que un doble clic en 'Confirmar compra' podía crear pedidos duplicados. Pedimos los cambios, se corrigieron y se volvieron a verificar antes de mergear."
-
-> "Agregamos **integración continua con GitHub Actions**: cada pull request corre automáticamente las pruebas del backend y del frontend. Y **desplegamos** el proyecto: la API en Render y el frontend en Vercel."
+> "Trabajamos con pull requests revisados por otro integrante. En la revisión del backend detectamos, por ejemplo, que un doble clic podía duplicar pedidos, y se corrigió antes de mergear. Además, GitHub Actions corre todas las pruebas en cada pull request, y el proyecto está desplegado en Render y Vercel."
 
 ---
 
-## Bloque 6 — Demostración en vivo (Leisman, 2:30)
+## Bloque 6 — Demostración en vivo (Leisman, 1:15)
 
-**Antes de grabar:** abrir https://tienda-api-zla6.onrender.com un par de minutos antes para que Render no esté dormido. Tener el carrito vacío.
+**Antes de grabar:** abrir https://tienda-api-zla6.onrender.com un par de minutos antes para que Render no esté dormido. Dejar el carrito vacío.
 
 **En pantalla:** https://pds-sws-005-team-2.vercel.app
 
 | Paso | Acción | Qué decir |
 |---|---|---|
-| 1 | Login con `student` / `desingp` | "La aplicación está desplegada. Iniciamos sesión." |
-| 2 | Catálogo: agregar 3 unidades de un mismo producto y uno de la categoría *kids* | "Agregamos productos al carrito." |
-| 3 | Carrito: cambiar el **Tipo de precio** entre REGULAR, 10%, 3x2 y KIDS20 | "Aquí se ve **Strategy** en acción: el mismo carrito con distintas promociones, y el total cambia." |
-| 4 | Confirmar pedido | "Al confirmar, la **cadena de validaciones** revisa el carrito y se crea el pedido. El carrito queda vacío." |
-| 5 | Intentar confirmar con el carrito vacío (o con menos de $10) | "Si una regla falla, la cadena se detiene y muestra el error." |
-| 6 | Mis pedidos: **Pagar** → **Enviar** → **Entregar** | "Con **State**, cada estado muestra solo las acciones válidas. Un pedido enviado ya no ofrece cancelar." |
-| 7 | (Opcional) Mostrar el log de Render con el evento del pedido | "Y el **Observer** registró el pedido en el log." |
-
-**Si hay que recortar:** quitar los pasos 5 y 7.
+| 1 | Login con `student` / `desingp` y agregar 3 unidades de un producto | "Iniciamos sesión y agregamos productos." |
+| 2 | Carrito: cambiar el **Tipo de precio** entre REGULAR y VOLUME3X2 | "Esto es **Strategy**: con 3x2 el total baja." |
+| 3 | Confirmar pedido | "La **cadena de validaciones** aprueba el carrito y se crea el pedido." |
+| 4 | Mis pedidos: **Pagar** → **Enviar** | "Con **State**, un pedido enviado ya no ofrece cancelar." |
+| 5 | **Entregar** | "Y llega a su estado final." |
 
 ---
 
-## Bloque 7 — Cierre y aprendizajes (Luis, 0:45; cada integrante puede decir una frase)
+## Bloque 7 — Cierre (Luis, 0:15)
 
 **En pantalla:** diapositiva final con el enlace al repositorio, la URL de la demo y los nombres.
 
-> "Como conclusión: los patrones nos sirvieron porque cada uno resolvía un problema concreto del módulo, no por usarlos por usarlos. Gracias a eso, agregar una promoción, una validación o una reacción nueva no obliga a tocar el código que ya funciona."
-
-> "Lo que nos llevamos: las pruebas encontraron errores que no veíamos, y la revisión entre compañeros evitó que entraran problemas a la rama principal."
-
-Sugerencia: cada integrante dice en una frase qué aprendió o qué haría distinto (sirve también para el paso 5 de la actividad, la reflexión).
-
-> "Gracias por vernos. Los enlaces al repositorio y a la demo están en la descripción."
+> "Cada patrón resolvió un problema concreto del módulo, y por eso extenderlo no obliga a tocar lo que ya funciona. Los enlaces están en la descripción. ¡Gracias!"
 
 ---
 
@@ -179,22 +118,19 @@ Sugerencia: cada integrante dice en una frase qué aprendió o qué haría disti
 
 | Material | Dónde está | Bloque |
 |---|---|---|
-| Diapositiva de portada y de cierre | Por crear (PowerPoint o Canva) | 1, 7 |
+| Diapositivas de portada y de cierre | Por crear (PowerPoint o Canva) | 1, 7 |
 | Diagrama de componentes | `docs/diseno/diagramas/01-componentes.png` | 2 |
-| Diagrama de clases | `docs/diseno/diagramas/02-clases.png` | 3 |
 | Diagrama de estados del pedido | `docs/diseno/diagramas/05-estados-pedido.png` | 3 |
-| Secuencia del checkout (opcional) | `docs/diseno/diagramas/04-secuencia-checkout.png` | 3 |
-| Diagrama del frontend | `docs/diseno/diagramas/07-frontend.png` | 4 |
 | Código de cada patrón | `pricing/`, `checkout/`, `orders/`, `events/`, `frontend/src/api/`, `frontend/src/domain/` | 3, 4 |
-| Resultados de pruebas | Terminal con `pytest` y `npm test`; `tests/PRUEBAS.md`; `frontend/PRUEBAS.md`; informe en PDF | 5A |
+| Pruebas en verde | Terminal con `pytest` y `npm test`; informe consolidado en PDF | 5A |
 | PR #4 con la revisión | https://github.com/ISCOUTB/PDS_SWS005_TEAM2/pull/4 | 5B |
 | GitHub Actions en verde | Pestaña **Actions** del repositorio | 5B |
 | Demo desplegada | https://pds-sws-005-team-2.vercel.app | 6 |
 
 ## Recomendaciones de grabación
 
-- Grabar cada bloque por separado (OBS o Loom) y unirlos en la edición. Así un error no obliga a repetir todo.
-- Resolución de pantalla 1920×1080 y zoom del editor al 150%, para que el código se lea en el video.
+- Grabar cada bloque por separado (OBS o Loom) y unirlos en la edición; cronometrar cada uno.
+- Resolución 1920×1080 y zoom del editor al 150%, para que el código se lea.
 - Cerrar notificaciones y pestañas que no se usen.
-- En la edición: diapositivas entre bloques con el nombre del patrón, subtítulos y cortes de silencios.
+- En la edición: un título breve con el nombre de cada patrón, subtítulos y cortes de silencios.
 - Descripción del video en YouTube: enlace al repositorio, URL de la demo y nombres de los integrantes.
