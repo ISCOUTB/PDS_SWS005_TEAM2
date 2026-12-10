@@ -97,13 +97,13 @@ Microsoft Teams, GitHub, GitLab, Swagger, Repl.it, Lucidchart, Travis CI, Seleni
 | Decisiones de diseño y justificación de patrones | `docs/diseno/DISENO.md` (secciones 6 y 11) | ✅ |
 | Resultados de pruebas unitarias y de integración | `tests/PRUEBAS.md`, `frontend/PRUEBAS.md`, `Informe Consolidado de Pruebas_ Backend y Frontend.pdf`, GitHub Actions | ✅ |
 | Guion del video | `docs/video/GUION.md` | ✅ |
-| Diapositivas | `docs/video/presentacion.pdf` y `docs/video/presentacion.html` | ⏳ exportarlas |
+| Diapositivas | `docs/video/presentacion.pdf` y `docs/video/presentacion.html` | ✅ |
 | Video publicado | YouTube o Vimeo | ⏳ |
 | Enlace en el foro | Foro de la actividad | ⏳ |
 
 ### Por hacer
 
-- [ ] Exportar la presentación a PDF y a HTML y guardarla en `docs/video/`.
+- [x] Exportar la presentación a PDF y a HTML y guardarla en `docs/video/`.
 - [ ] Ensayar cada bloque del guion con cronómetro.
 - [ ] Grabar los bloques y editar el video (diapositivas, subtítulos, cortes).
 - [ ] Subir el video y publicar el enlace en el foro.
