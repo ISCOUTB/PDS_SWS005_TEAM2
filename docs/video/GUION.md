@@ -5,8 +5,8 @@
 
 | Integrante | Rol en el proyecto | Bloques que presenta |
 |---|---|---|
-| Luis Herrera | Diseño, revisión de código, CI y despliegue | 1, 2, 5B, 7 |
-| Santiago (santidev21) | Backend | 3 |
+| Luis Herrera | Diseño, revisión de código, CI y despliegue | 1, 2, 5B |
+| Santiago (santidev21) | Backend | 3, 7 |
 | Leisman Santiago | Frontend | 4, 6 |
 | Julio César Torres | Testing y calidad | 5A |
 
@@ -22,7 +22,7 @@
 | 4 | Patrones del frontend | Leisman | 0:30 | 3:45 |
 | 5 | Mejoras al código y por qué | Julio y Luis | 1:15 | 5:00 |
 | 6 | Demostración en vivo | Leisman | 1:15 | 6:15 |
-| 7 | Cierre | Luis | 0:15 | 6:30 |
+| 7 | Cierre | Santiago | 0:15 | 6:30 |
 
 **Si hay que llegar a 5 minutos:** quitar el bloque 4 (el espejo del State se ve igual en la demo) y acortar la demo a los pasos 1, 3 y 5.
 
@@ -106,7 +106,7 @@ Unos 30 segundos por patrón: problema, por qué este patrón, código.
 
 ---
 
-## Bloque 7 — Cierre (Luis, 0:15)
+## Bloque 7 — Cierre (Santiago, 0:15)
 
 **En pantalla:** diapositiva final con el enlace al repositorio, la URL de la demo y los nombres.
 
