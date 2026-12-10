@@ -24,6 +24,34 @@
 | 6 | Demostración en vivo | Leisman | 1:15 | 6:15 |
 | 7 | Cierre | Santiago | 0:15 | 6:30 |
 
+## Diapositivas por integrante
+
+Presentación: https://claude.ai/artifact/Q2eVQcAwKvo6yvMLjhpjk5 (cada diapositiva tiene notas del orador con la narración). Copias exportadas: `docs/video/presentacion.pdf` y `docs/video/presentacion.html` (para presentar sin internet). Enunciado y checklist de entrega: [ACTIVIDAD.md](ACTIVIDAD.md).
+
+| Diapositiva | Contenido | Bloque | Presenta |
+|---|---|---|---|
+| 1 | Portada | 1 | Luis |
+| 2 | El problema: carrito → total → pedido → seguimiento | 1 | Luis |
+| 3 | Arquitectura por capas | 2 | Luis |
+| 4 | Objetivo de diseño: necesidad → patrón | 2 | Luis |
+| 5 | Strategy | 3 | Santiago |
+| 6 | Chain of Responsibility | 3 | Santiago |
+| 7 | State | 3 | Santiago |
+| 8 | Observer | 3 | Santiago |
+| 9 | Patrones del frontend | 4 | Leisman |
+| 10 | Pruebas: 280 · 99% · 111 · 19 | 5A | Julio |
+| 11 | Tabla de mejoras | 5A | Julio |
+| 12 | Revisión, CI y despliegue | 5B | Luis |
+| 13 | Demo en vivo | 6 | Leisman |
+| 14 | Cierre y equipo | 7 | Santiago |
+
+| Integrante | Diapositivas | Tiempo aproximado |
+|---|---|---|
+| Luis | 1–4 y 12 | 1:45 |
+| Santiago | 5–8 y 14 | 2:15 |
+| Leisman | 9 y 13 | 1:45 |
+| Julio | 10–11 | 0:45 |
+
 **Si hay que llegar a 5 minutos:** quitar el bloque 4 (el espejo del State se ve igual en la demo) y acortar la demo a los pasos 1, 3 y 5.
 
 ---
