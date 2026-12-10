@@ -2,6 +2,15 @@
 
 The following is a simple implementation of a REST API with poor coding practices and no software design. Try to improve this code by applying everything you've learned about software design patterns, clean code, and SOLID principles.
 
+# Equipo
+
+| Integrante | GitHub | Rol | Responsabilidades |
+|---|---|---|---|
+| Luis Herrera | [@LuHer18](https://github.com/LuHer18) | Diseño de software | Documento de diseño, diagramas UML y contrato OpenAPI; revisión de pull requests; CI y despliegue |
+| Santiago | [@santidev21](https://github.com/santidev21) | Backend | Módulo de carrito y pedidos en Flask: services, repositorios, endpoints y patrones de diseño |
+| Leisman Santiago | [@sasanro55](https://github.com/sasanro55) | Frontend | Aplicación React + Vite: pantallas, consumo de la API y diseño visual |
+| Julio César Torres Valderrama | [@jctvapp2019](https://github.com/jctvapp2019) | Testing | Pruebas unitarias y de integración del backend y del frontend, barrido de code smells e informe de calidad |
+
 # How to Run
 
 1. **Download Python** from [Python Official Website](https://www.python.org/downloads/).
